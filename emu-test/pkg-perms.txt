@@ -1,0 +1,3 @@
+== izin pada manifest gabungan (dumpsys) ==
+
+jumlah kemunculan INTERNET di manifest dump: 0

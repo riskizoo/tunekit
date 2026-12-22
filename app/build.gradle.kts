@@ -46,6 +46,8 @@ dependencies {
     implementation("com.google.android.material:material:1.11.0")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
-    implementation("net.java.dev.jna:jna:5.14.0")
-    implementation("net.java.dev.jna:jna-platform:5.14.0")
+    // JNA wajib @aar di Android agar libjnidispatch.so per-ABI masuk APK
+    // (versi jar bikin UnsatisfiedLinkError: com/sun/jna/android-x86-64/libjnidispatch.so).
+    implementation("net.java.dev.jna:jna:5.14.0@aar")
+    implementation("net.java.dev.jna:jna-platform:5.14.0@jar")
 }

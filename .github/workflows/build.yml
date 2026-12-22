@@ -28,7 +28,7 @@ jobs:
       - name: Setup Rust + target Android
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - name: Install cargo-ndk
         run: set -o pipefail; cargo install cargo-ndk --locked 2>&1 | tee ndk-install.log
@@ -45,8 +45,8 @@ jobs:
       - name: Point ANDROID_NDK_HOME
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$(ls "$ANDROID_HOME/ndk" | tail -n 1)" >> "$GITHUB_ENV"
 
-      - name: Build .so arm64 + armv7 via cargo-ndk
-        run: set -o pipefail; cargo ndk -t arm64-v8a -t armeabi-v7a -o app/src/main/jniLibs build --release -p tunekit-core 2>&1 | tee ndk-build.log
+      - name: Build .so arm64 + armv7 + x86_64 via cargo-ndk
+        run: set -o pipefail; cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64-linux-android -o app/src/main/jniLibs build --release -p tunekit-core 2>&1 | tee ndk-build.log
 
       - name: Build APK
         run: set -o pipefail; gradle assembleDebug --no-daemon 2>&1 | tee gradle.log
@@ -84,5 +84,5 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk TuneKit-debug-0.1.0.apk
           gh release create v0.1.0 TuneKit-debug-0.1.0.apk \
             --title "TuneKit v0.1.0 (debug)" \
-            --notes "Build debug via GitHub Actions. Fitur belum diuji di perangkat nyata. Butuh Shizuku untuk eksekusi shell. Tanpa izin INTERNET." \
+            --notes "Build debug via GitHub Actions. APK universal (arm64-v8a, armeabi-v7a, x86_64). Fitur belum diuji di perangkat nyata. Butuh Shizuku untuk eksekusi shell. Tanpa izin INTERNET." \
           || gh release upload v0.1.0 TuneKit-debug-0.1.0.apk --clobber

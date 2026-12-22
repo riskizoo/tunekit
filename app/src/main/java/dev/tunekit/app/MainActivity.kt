@@ -36,8 +36,10 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
     // menunggu binder Shizuku UserService (terutama bind pertama).
     private val shellExec = Executors.newSingleThreadExecutor()
 
-    private val binderListener = Runnable {
-        runOnUiThread { updateShizukuStatus() }
+    private val binderListener = object : Shizuku.OnBinderReceivedListener {
+        override fun onBinderReceived() {
+            runOnUiThread { updateShizukuStatus() }
+        }
     }
 
     private val layouts = listOf(

@@ -55,6 +55,7 @@ jobs:
         if: failure()
         run: |
           mkdir -p diag
+          rm -f diag/DIAG.md
           for f in ndk-install.log test.log build-core.log bindgen.log ndk-build.log gradle.log; do
             if [ -f "$f" ]; then
               echo "===== $f (tail) =====" >> diag/DIAG.md

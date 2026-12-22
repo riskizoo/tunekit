@@ -248,7 +248,11 @@ impl TunekitCore {
                 if on { 7 } else { 0 }
             ),
             RiskLevel::Safe,
-            Some("settings put global stay_on_while_plugged_in 0"),
+            if on {
+                Some("settings put global stay_on_while_plugged_in 0")
+            } else {
+                None
+            },
         )?])
     }
 

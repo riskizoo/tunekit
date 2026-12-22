@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Uji TuneKit di emulator: install, launch, Segarkan (Shizuku), preset Seimbang.
-# Setiap langkah toleran gagal agar bukti sebanyak mungkin tetap tersimpan.
+# Uji TuneKit di emulator (revisi 2): install --abi arm64-v8a (NDK translation),
+# Shizuku via starter adb dengan retry, launch TuneKit, Segarkan, preset Seimbang.
 set +e
 cd "$GITHUB_WORKSPACE" || exit 1
 mkdir -p emu-test
@@ -26,8 +26,11 @@ tap_text() { # $1 file ui dump, $2 potongan teks
 
 # 1) Install aplikasi
 adb devices > emu-test/adb-devices.txt 2>&1
-adb install -r app.apk > emu-test/install-tunekit.txt 2>&1
+adb shell getprop ro.product.cpu.abilist > emu-test/abilist.txt 2>&1
+adb install --abi arm64-v8a app.apk > emu-test/install-tunekit.txt 2>&1 || adb install -r app.apk >> emu-test/install-tunekit.txt 2>&1
+adb shell pm path dev.tunekit.app >> emu-test/install-tunekit.txt 2>&1
 
+# Shizuku terbaru
 SHIZUKU_URL=$(curl -s https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^\"]*release\.apk' | tail -1)
 echo "$SHIZUKU_URL" > emu-test/shizuku-url.txt
 curl -sL -o shizuku.apk "$SHIZUKU_URL"
@@ -43,12 +46,29 @@ adb shell dumpsys package dev.tunekit.app > emu-test/pkg-tunekit.txt 2>&1
   echo "jumlah kemunculan INTERNET di manifest dump: $(grep -c INTERNET emu-test/pkg-tunekit.txt)"
 } > emu-test/pkg-perms.txt
 
-# 3) Shizuku: launch app lalu starter via adb (shell user)
+# 3) Shizuku: launch app, tunggu start.sh muncul, jalankan starter via adb (shell user)
 adb shell monkey -p moe.shizuku.privileged.api 1 >/dev/null 2>&1
-sleep 6
+sleep 8
 adb exec-out screencap -p > emu-test/01-shizuku-app.png
-adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh > emu-test/shizuku-starter.txt 2>&1
-sleep 6
+: > emu-test/shizuku-starter.txt
+for p in /sdcard/Android/data/moe.shizuku.privileged.api/start.sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh; do
+  echo "--- starter: $p ---" >> emu-test/shizuku-starter.txt
+  adb shell sh "$p" >> emu-test/shizuku-starter.txt 2>&1
+  sleep 5
+  if adb shell ps -A 2>/dev/null | grep -qi shizuku_server; then
+    echo "shizuku_server JALAN" >> emu-test/shizuku-starter.txt
+    break
+  fi
+done
+if ! adb shell ps -A 2>/dev/null | grep -qi shizuku_server; then
+  echo "server belum jalan, coba launch Shizuku lagi lalu starter sekali lagi" >> emu-test/shizuku-starter.txt
+  adb shell am force-stop moe.shizuku.privileged.api 2>/dev/null
+  adb shell monkey -p moe.shizuku.privileged.api 1 >/dev/null 2>&1
+  sleep 10
+  adb shell sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh >> emu-test/shizuku-starter.txt 2>&1
+  sleep 5
+fi
+adb shell ps -A | grep -i shizuku > emu-test/shizuku-proc.txt 2>&1
 adb shell pm grant dev.tunekit.app moe.shizuku.manager.permission.API_V23 >> emu-test/shizuku-starter.txt 2>&1
 
 # 4) Launch TuneKit
@@ -91,13 +111,22 @@ adb logcat -d 2>&1 | tail -c 250000 > emu-test/logcat.txt
 
 # 8) Ringkasan
 {
-  echo "# Uji emulator TuneKit"
+  echo "# Uji emulator TuneKit (revisi 2)"
+  echo ""
+  echo "## ABI emulator"
+  cat emu-test/abilist.txt
+  echo ""
+  echo "## Install TuneKit"
+  cat emu-test/install-tunekit.txt
   echo ""
   echo "## am start -W"
   cat emu-test/am-start.txt
   echo ""
   echo "## Shizuku starter + grant"
   tail -30 emu-test/shizuku-starter.txt
+  echo ""
+  echo "## Proses shizuku_server"
+  cat emu-test/shizuku-proc.txt
   echo ""
   echo "## Teks UI dashboard setelah Segarkan"
   cat emu-test/dashboard-output.txt

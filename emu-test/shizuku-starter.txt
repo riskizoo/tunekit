@@ -1,1 +1,6 @@
+--- starter: /sdcard/Android/data/moe.shizuku.privileged.api/start.sh ---
 sh: /sdcard/Android/data/moe.shizuku.privileged.api/start.sh: No such file or directory
+--- starter: /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh ---
+sh: /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh: No such file or directory
+server belum jalan, coba launch Shizuku lagi lalu starter sekali lagi
+sh: /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh: No such file or directory

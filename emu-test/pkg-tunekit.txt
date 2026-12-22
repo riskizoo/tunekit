@@ -1,1 +1,129 @@
-Unable to find package: dev.tunekit.app
+Activity Resolver Table:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        9f998c7 dev.tunekit.app/.MainActivity filter cbcdef4
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        9da5092 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 8d45719
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        9da5092 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 96cfa63
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        9da5092 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 342f660
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        9da5092 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter b48e3de
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+
+Domain verification status:
+
+Permissions:
+  Permission [dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (1f03827):
+    sourcePackage=dev.tunekit.app
+    uid=10174 gids=[] type=0 prot=signature
+    perm=PermissionInfo{98dfad4 dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+
+Registered ContentProviders:
+  dev.tunekit.app/rikka.shizuku.ShizukuProvider:
+    Provider{7d8947d dev.tunekit.app/rikka.shizuku.ShizukuProvider}
+  dev.tunekit.app/androidx.startup.InitializationProvider:
+    Provider{a237f72 dev.tunekit.app/androidx.startup.InitializationProvider}
+
+ContentProvider Authorities:
+  [dev.tunekit.app.shizuku]:
+    Provider{7d8947d dev.tunekit.app/rikka.shizuku.ShizukuProvider}
+      applicationInfo=ApplicationInfo{61e2fc3 dev.tunekit.app}
+  [dev.tunekit.app.androidx-startup]:
+    Provider{a237f72 dev.tunekit.app/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{139f040 dev.tunekit.app}
+
+Key Set Manager:
+  [dev.tunekit.app]
+      Signing KeySets: 53
+
+Packages:
+  Package [dev.tunekit.app] (83e8e0a):
+    userId=10174
+    pkg=Package{e5efb79 dev.tunekit.app}
+    codePath=/data/app/~~cuq8XK4epn-k4oWyzOS5aw==/dev.tunekit.app-2fZ92GLaKxaw7KrjEQeXHg==
+    resourcePath=/data/app/~~cuq8XK4epn-k4oWyzOS5aw==/dev.tunekit.app-2fZ92GLaKxaw7KrjEQeXHg==
+    legacyNativeLibraryDir=/data/app/~~cuq8XK4epn-k4oWyzOS5aw==/dev.tunekit.app-2fZ92GLaKxaw7KrjEQeXHg==/lib
+    extractNativeLibs=false
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=1 minSdk=26 targetSdk=34
+    minExtensionVersions=[]
+    versionName=0.1.0
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    dataDir=/data/user/0/dev.tunekit.app
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    timeStamp=2026-12-22 08:18:50
+    lastUpdateTime=2026-12-22 08:18:55
+    packageSource=0
+    signatures=PackageSignatures{51d8758 version:2, signatures:[1ae43847], past signatures:[]}
+    installPermissionsFixed=false
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    declared permissions:
+      dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature, INSTALLED
+    requested permissions:
+      dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      moe.shizuku.manager.permission.API_V23
+    install permissions:
+      dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+    User 0: ceDataInode=131831 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false
+      installReason=0
+      firstInstallTime=2026-12-22 08:18:55
+      uninstallReason=0
+      overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+        /data/resource-cache/com.android.systemui-neutral-czMR.frro
+        /data/resource-cache/com.android.systemui-accent-Dctm.frro
+      legacy overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+      runtime permissions:
+        moe.shizuku.manager.permission.API_V23: granted=false
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+    com.google.android.settings.intelligence:
+      dev.tunekit.app
+  queryable via interaction:
+    User 0:
+  queryable via uses-library:
+
+Dexopt state:
+  [dev.tunekit.app]
+    path: /data/app/~~cuq8XK4epn-k4oWyzOS5aw==/dev.tunekit.app-2fZ92GLaKxaw7KrjEQeXHg==/base.apk
+      x86_64: [status=run-from-apk] [reason=unknown]
+  BgDexopt state:
+    enabled:true
+    mDexOptThread:null
+    mDexOptCancellingThread:null
+    mFinishedPostBootUpdate:false
+    mLastExecutionStatus:0
+    mLastExecutionStartTimeMs:0
+    mLastExecutionDurationIncludingSleepMs:0
+    mLastExecutionStartUptimeMs:0
+    mLastExecutionDurationMs:0
+    now:55395
+    mLastCancelledPackages:
+    mFailedPackageNamesPrimary:
+    mFailedPackageNamesSecondary:
+
+Compiler stats:
+  [dev.tunekit.app]
+    (No recorded stats)

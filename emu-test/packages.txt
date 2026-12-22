@@ -188,6 +188,7 @@ package:com.android.emulator.radio.config
 package:com.android.internal.display.cutout.emulation.corner
 package:com.google.android.gms
 package:com.android.storagemanager
+package:dev.tunekit.app
 package:com.google.android.sdksetup
 package:com.android.printspooler
 package:com.android.systemui.auto_generated_rro_product__

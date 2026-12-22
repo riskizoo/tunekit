@@ -1,3 +1,6 @@
 Starting: Intent { cmp=dev.tunekit.app/.MainActivity }
-Error type 3
-Error: Activity class {dev.tunekit.app/dev.tunekit.app.MainActivity} does not exist.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: dev.tunekit.app/.MainActivity
+WaitTime: 1424
+Complete

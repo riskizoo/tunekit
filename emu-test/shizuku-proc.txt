@@ -1,0 +1,1 @@
+u0_a175       4750   286 13944284 76008 0                   0 S moe.shizuku.privileged.api

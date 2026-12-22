@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Uji TuneKit di emulator (revisi 3):
-# - install --abi arm64-v8a (NDK translation)
-# - Shizuku server via app_process (starter file diblokir FUSE di Android 11+)
+# Uji TuneKit di emulator (revisi 5):
+# - install x86_64 native dulu (APK universal), fallback --abi arm64-v8a
+# - Shizuku server via app_process (setsid+nohup agar bertahan), Shizuku app distop sebelum launch TuneKit
 # - grant API_V23, restart TuneKit, Segarkan, preset Seimbang
 # Semua error dicatat di emu-test/notes.txt (tidak ditimpa).
 set +e
@@ -35,11 +35,11 @@ tap_text() { # $1 file ui dump, $2 potongan teks
 # 1) Install aplikasi
 adb devices > emu-test/adb-devices.txt 2>&1
 adb shell getprop ro.product.cpu.abilist > emu-test/abilist.txt 2>&1
-adb install --abi arm64-v8a app.apk > emu-test/install-tunekit.txt 2>&1 || adb install -r app.apk >> emu-test/install-tunekit.txt 2>&1
+adb install -r app.apk > emu-test/install-tunekit.txt 2>&1 || adb install --abi arm64-v8a app.apk >> emu-test/install-tunekit.txt 2>&1
 adb shell pm path dev.tunekit.app >> emu-test/install-tunekit.txt 2>&1
 note "install TuneKit: $(grep -c Success emu-test/install-tunekit.txt) x Success"
 
-SHIZUKU_URL=$(curl -s https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^\"]*release\.apk' | tail -1)
+SHIZUKU_URL=$(curl -s https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^"]*release\.apk' | tail -1)
 echo "$SHIZUKU_URL" > emu-test/shizuku-url.txt
 curl -sL -o shizuku.apk "$SHIZUKU_URL"
 adb install -r shizuku.apk > emu-test/install-shizuku.txt 2>&1
@@ -62,7 +62,7 @@ adb exec-out screencap -p > emu-test/01-shizuku-app.png
 APK_PATH=$(adb shell pm path moe.shizuku.privileged.api | head -1 | sed 's/package://' | tr -d '\r')
 note "APK Shizuku: $APK_PATH"
 : > emu-test/shizuku-starter.txt
-adb shell "CLASSPATH=$APK_PATH app_process /system/bin --nice-name=rikka.shizuku rikka.shizuku.server.ShizukuService >/data/local/tmp/shizuku-server.log 2>&1 &" >> emu-test/shizuku-starter.txt 2>&1
+adb shell "setsid nohup CLASSPATH=$APK_PATH app_process /system/bin --nice-name=rikka.shizuku rikka.shizuku.server.ShizukuService >/data/local/tmp/shizuku-server.log 2>&1 < /dev/null &" >> emu-test/shizuku-starter.txt 2>&1
 for i in $(seq 1 12); do
   sleep 5
   if adb shell ps -A 2>/dev/null | grep -qiE 'rikka.shizuku|shizuku_server'; then note "shizuku server JALAN (tahap $i)"; break; fi
@@ -72,12 +72,25 @@ adb shell cat /data/local/tmp/shizuku-server.log >> emu-test/shizuku-starter.txt
 adb shell pm grant dev.tunekit.app moe.shizuku.manager.permission.API_V23 >> emu-test/shizuku-starter.txt 2>&1
 note "pm grant API_V23 selesai"
 
-# 4) Launch TuneKit (fresh, server sudah hidup + izin terpasang)
+# 4) Launch TuneKit (Shizuku APP distop agar tidak menutupi foreground; server proses terpisah tetap hidup)
 adb shell am force-stop dev.tunekit.app 2>/dev/null
+adb shell am force-stop moe.shizuku.privileged.api 2>/dev/null
 sleep 2
 adb shell am start -W -n dev.tunekit.app/.MainActivity > emu-test/am-start.txt 2>&1
 sleep 6
 note "pidof tunekit: $(adb shell pidof dev.tunekit.app 2>/dev/null | tr -d '\r')"
+{ adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity' | head -2; } > emu-test/foreground.txt
+note "foreground: $(cat emu-test/foreground.txt)"
+if ! grep -q tunekit emu-test/foreground.txt; then
+  note "foreground bukan TuneKit, start ulang"
+  adb shell am force-stop moe.shizuku.privileged.api 2>/dev/null
+  adb shell am start -W -n dev.tunekit.app/.MainActivity >> emu-test/am-start.txt 2>&1
+  sleep 6
+  { adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity' | head -2; } > emu-test/foreground.txt
+  note "foreground setelah retry: $(cat emu-test/foreground.txt)"
+fi
+cat emu-test/foreground.txt >> emu-test/am-start.txt
+note "pidof tunekit akhir: $(adb shell pidof dev.tunekit.app 2>/dev/null | tr -d '\r')"
 focus
 adb exec-out screencap -p > emu-test/02-tunekit-launch.png
 
@@ -109,12 +122,14 @@ dump_ui emu-test/ui-preset-result.xml
 focus
 grep -o 'text="[^"]\{4,\}"' emu-test/ui-preset-result.xml | head -40 > emu-test/preset-result-text.txt
 
-# 7) Logcat
-adb logcat -d 2>&1 | tail -c 250000 > emu-test/logcat.txt
+# 7) Logcat + crash + dropbox
+adb logcat -d -t 8000 > emu-test/logcat.txt 2>&1
+adb logcat -d 2>&1 | grep -E 'FATAL EXCEPTION|Force finishing activity|Process .*dev\.tunekit|dev\.tunekit' | tail -30 > emu-test/crash.txt 2>&1
+adb shell dumpsys dropbox --print 2>/dev/null | tail -c 30000 > emu-test/dropbox.txt
 
 # 8) Ringkasan (termasuk notes.txt yang di-append selama uji)
 {
-  echo "# Uji emulator TuneKit (revisi 3)"
+  echo "# Uji emulator TuneKit (revisi 5)"
   echo ""
   echo "## ABI emulator"
   cat emu-test/abilist.txt
@@ -122,8 +137,14 @@ adb logcat -d 2>&1 | tail -c 250000 > emu-test/logcat.txt
   echo "## Install TuneKit"
   cat emu-test/install-tunekit.txt
   echo ""
-  echo "## am start -W"
+  echo "## am start -W + foreground"
   cat emu-test/am-start.txt
+  echo ""
+  echo "## Crash check"
+  cat emu-test/crash.txt
+  echo ""
+  echo "## Dropbox (crash entries, tail)"
+  tail -60 emu-test/dropbox.txt
   echo ""
   echo "## Shizuku (server + grant + log)"
   tail -40 emu-test/shizuku-starter.txt

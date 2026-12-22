@@ -129,6 +129,16 @@ pub enum TunekitError {
     Invalid { msg: String },
 }
 
+impl std::fmt::Display for TunekitError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TunekitError::Invalid { msg } => write!(f, "{msg}"),
+        }
+    }
+}
+
+impl std::error::Error for TunekitError {}
+
 #[derive(uniffi::Object)]
 pub struct TunekitCore;
 

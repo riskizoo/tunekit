@@ -33,18 +33,26 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK (deterministik, pakai sdkmanager)
+      - name: Setup Android SDK (self-contained)
         run: |
           set -e
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          yes | sdkmanager --licenses > /dev/null || true
+          export SDKROOT="$GITHUB_WORKSPACE/android-sdk"
+          mkdir -p "$SDKROOT/cmdline-tools"
+          curl -fL --retry 3 -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q /tmp/cmdtools.zip -d "$SDKROOT/cmdline-tools"
+          mv "$SDKROOT/cmdline-tools/cmdline-tools" "$SDKROOT/cmdline-tools/latest"
+          export ANDROID_HOME="$SDKROOT"
+          SDKMAN="$SDKROOT/cmdline-tools/latest/bin/sdkmanager"
+          (yes | "$SDKMAN" --licenses > /dev/null) || true
           for i in 1 2 3; do
-            sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264" && break
-            echo "sdkmanager gagal, retry $i"
-            sleep 15
+            "$SDKMAN" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264" && break || { echo "sdkmanager retry $i"; sleep 15; }
           done
-          test -d "$ANDROID_HOME/ndk/26.3.11579264"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          test -d "$SDKROOT/ndk/26.3.11579264"
+          {
+            echo "ANDROID_HOME=$SDKROOT"
+            echo "ANDROID_SDK_ROOT=$SDKROOT"
+            echo "ANDROID_NDK_HOME=$SDKROOT/ndk/26.3.11579264"
+          } >> "$GITHUB_ENV"
 
       - name: Cargo test
         run: cargo test -p tunekit-core --release

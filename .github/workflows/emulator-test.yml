@@ -8,12 +8,19 @@ on:
       - ".github/workflows/emulator-test.yml"
       - ".github/scripts/emu-test.sh"
 
+permissions:
+  contents: write
+
 jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Enable KVM
         run: |
@@ -44,4 +51,5 @@ jobs:
           git config user.email tunekit-ci@users.noreply.github.com
           git add -A emu-test
           git commit -m "test: hasil uji emulator (otomatis)" || echo "tidak ada perubahan"
-          git push || echo "push gagal"
+          git push origin HEAD:main 2>&1 | tee emu-test-push.log
+          grep -q "main -> main" emu-test-push.log

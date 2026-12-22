@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Uji TuneKit di emulator (revisi 2): install --abi arm64-v8a (NDK translation),
-# Shizuku via starter adb dengan retry, launch TuneKit, Segarkan, preset Seimbang.
+# Uji TuneKit di emulator (revisi 3): install x86_64 native dulu (APK build kini universal,
+# berisi lib x86_64), fallback --abi arm64-v8a; Shizuku via starter adb dengan retry.
 set +e
 cd "$GITHUB_WORKSPACE" || exit 1
 mkdir -p emu-test
@@ -12,7 +12,7 @@ dump_ui() { # $1 file tujuan
 
 tap_text() { # $1 file ui dump, $2 potongan teks
   local node b x1 y1 x2 y2
-  node=$(grep -o '<node[^>]*text="[^"]*'"$2"'[^"]*"[^>]*' "$1" 2>/dev/null | head -1)
+  node=$(grep -o '<node[^>]*text="[^"]*'"$2"'["]*[^"]*"[^>]*' "$1" 2>/dev/null | head -1)
   if [ -z "$node" ]; then
     echo "tap_text: teks '$2' tidak ditemukan di $1" >> emu-test/EMU.md
     return 1
@@ -27,11 +27,11 @@ tap_text() { # $1 file ui dump, $2 potongan teks
 # 1) Install aplikasi
 adb devices > emu-test/adb-devices.txt 2>&1
 adb shell getprop ro.product.cpu.abilist > emu-test/abilist.txt 2>&1
-adb install --abi arm64-v8a app.apk > emu-test/install-tunekit.txt 2>&1 || adb install -r app.apk >> emu-test/install-tunekit.txt 2>&1
+adb install -r app.apk > emu-test/install-tunekit.txt 2>&1 || adb install --abi arm64-v8a app.apk >> emu-test/install-tunekit.txt 2>&1
 adb shell pm path dev.tunekit.app >> emu-test/install-tunekit.txt 2>&1
 
 # Shizuku terbaru
-SHIZUKU_URL=$(curl -s https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^\"]*release\.apk' | tail -1)
+SHIZUKU_URL=$(curl -s https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^"]*release\.apk' | tail -1)
 echo "$SHIZUKU_URL" > emu-test/shizuku-url.txt
 curl -sL -o shizuku.apk "$SHIZUKU_URL"
 adb install -r shizuku.apk > emu-test/install-shizuku.txt 2>&1
@@ -111,7 +111,7 @@ adb logcat -d 2>&1 | tail -c 250000 > emu-test/logcat.txt
 
 # 8) Ringkasan
 {
-  echo "# Uji emulator TuneKit (revisi 2)"
+  echo "# Uji emulator TuneKit (revisi 3)"
   echo ""
   echo "## ABI emulator"
   cat emu-test/abilist.txt

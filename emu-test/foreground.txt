@@ -1,0 +1,2 @@
+      topResumedActivity=ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+  ResumedActivity: ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}

@@ -2,5 +2,13 @@ Starting: Intent { cmp=dev.tunekit.app/.MainActivity }
 Status: ok
 LaunchState: UNKNOWN (0)
 Activity: dev.tunekit.app/.MainActivity
-WaitTime: 1009
+WaitTime: 1145
 Complete
+Starting: Intent { cmp=dev.tunekit.app/.MainActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: dev.tunekit.app/.MainActivity
+WaitTime: 482
+Complete
+      topResumedActivity=ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+  ResumedActivity: ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}

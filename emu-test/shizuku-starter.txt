@@ -1,0 +1,3 @@
+Killed 
+restarting adbd as root
+Killed 

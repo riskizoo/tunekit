@@ -1,58 +1,58 @@
 Activity Resolver Table:
   Non-Data Actions:
       android.intent.action.MAIN:
-        11a832a dev.tunekit.app/.MainActivity filter 8bcd51b
+        1b2929c dev.tunekit.app/.MainActivity filter 25c24a5
           Action: "android.intent.action.MAIN"
           Category: "android.intent.category.LAUNCHER"
 
 Receiver Resolver Table:
   Non-Data Actions:
       androidx.profileinstaller.action.SAVE_PROFILE:
-        f3726b8 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 149a7f7
+        104107a dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 68f6621
           Action: "androidx.profileinstaller.action.SAVE_PROFILE"
       androidx.profileinstaller.action.INSTALL_PROFILE:
-        f3726b8 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 297bc91
+        104107a dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 41c602b
           Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
       androidx.profileinstaller.action.SKIP_FILE:
-        f3726b8 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter f35a7f6
+        104107a dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter 1a43c88
           Action: "androidx.profileinstaller.action.SKIP_FILE"
       androidx.profileinstaller.action.BENCHMARK_OPERATION:
-        f3726b8 dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter d93f664
+        104107a dev.tunekit.app/androidx.profileinstaller.ProfileInstallReceiver filter ab2ba46
           Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
 
 Domain verification status:
 
 Permissions:
-  Permission [dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (9fd9057):
+  Permission [dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (aeab3d8):
     sourcePackage=dev.tunekit.app
     uid=10174 gids=[] type=0 prot=signature
-    perm=PermissionInfo{d3b2744 dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+    perm=PermissionInfo{9ca9331 dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
 
 Registered ContentProviders:
   dev.tunekit.app/rikka.shizuku.ShizukuProvider:
-    Provider{abea02d dev.tunekit.app/rikka.shizuku.ShizukuProvider}
+    Provider{cffca16 dev.tunekit.app/rikka.shizuku.ShizukuProvider}
   dev.tunekit.app/androidx.startup.InitializationProvider:
-    Provider{7c61962 dev.tunekit.app/androidx.startup.InitializationProvider}
+    Provider{b7fef97 dev.tunekit.app/androidx.startup.InitializationProvider}
 
 ContentProvider Authorities:
   [dev.tunekit.app.shizuku]:
-    Provider{abea02d dev.tunekit.app/rikka.shizuku.ShizukuProvider}
-      applicationInfo=ApplicationInfo{ee0daf3 dev.tunekit.app}
+    Provider{cffca16 dev.tunekit.app/rikka.shizuku.ShizukuProvider}
+      applicationInfo=ApplicationInfo{6433584 dev.tunekit.app}
   [dev.tunekit.app.androidx-startup]:
-    Provider{7c61962 dev.tunekit.app/androidx.startup.InitializationProvider}
-      applicationInfo=ApplicationInfo{36573b0 dev.tunekit.app}
+    Provider{b7fef97 dev.tunekit.app/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{d04316d dev.tunekit.app}
 
 Key Set Manager:
   [dev.tunekit.app]
       Signing KeySets: 53
 
 Packages:
-  Package [dev.tunekit.app] (56689a):
+  Package [dev.tunekit.app] (aa28465):
     userId=10174
-    pkg=Package{57069ae dev.tunekit.app}
-    codePath=/data/app/~~gn2j7o2ceMf13YG1wE5jsg==/dev.tunekit.app-A-s67fCeZJ-_6dzNhB3GJQ==
-    resourcePath=/data/app/~~gn2j7o2ceMf13YG1wE5jsg==/dev.tunekit.app-A-s67fCeZJ-_6dzNhB3GJQ==
-    legacyNativeLibraryDir=/data/app/~~gn2j7o2ceMf13YG1wE5jsg==/dev.tunekit.app-A-s67fCeZJ-_6dzNhB3GJQ==/lib
+    pkg=Package{92671a2 dev.tunekit.app}
+    codePath=/data/app/~~7Hemow2d2lIrrNYuk9dZoQ==/dev.tunekit.app-_C1mP5B0tef22UiClJy_-A==
+    resourcePath=/data/app/~~7Hemow2d2lIrrNYuk9dZoQ==/dev.tunekit.app-_C1mP5B0tef22UiClJy_-A==
+    legacyNativeLibraryDir=/data/app/~~7Hemow2d2lIrrNYuk9dZoQ==/dev.tunekit.app-_C1mP5B0tef22UiClJy_-A==/lib
     extractNativeLibs=false
     primaryCpuAbi=x86_64
     secondaryCpuAbi=null
@@ -68,10 +68,10 @@ Packages:
     forceQueryable=false
     dataDir=/data/user/0/dev.tunekit.app
     supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
-    timeStamp=2026-12-22 08:50:54
-    lastUpdateTime=2026-12-22 08:51:02
+    timeStamp=2026-12-22 09:01:36
+    lastUpdateTime=2026-12-22 09:01:37
     packageSource=0
-    signatures=PackageSignatures{ba4334f version:2, signatures:[b19ab648], past signatures:[]}
+    signatures=PackageSignatures{8ab3a8f version:2, signatures:[a815455d], past signatures:[]}
     installPermissionsFixed=false
     pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
     declared permissions:
@@ -81,14 +81,14 @@ Packages:
       moe.shizuku.manager.permission.API_V23
     install permissions:
       dev.tunekit.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
-    User 0: ceDataInode=131825 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false
+    User 0: ceDataInode=131733 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false
       installReason=0
-      firstInstallTime=2026-12-22 08:51:02
+      firstInstallTime=2026-12-22 09:01:37
       uninstallReason=0
       overlay paths:
         /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
-        /data/resource-cache/com.android.systemui-neutral-9B7J.frro
-        /data/resource-cache/com.android.systemui-accent-RfEQ.frro
+        /data/resource-cache/com.android.systemui-neutral-opRt.frro
+        /data/resource-cache/com.android.systemui-accent-WL7j.frro
       legacy overlay paths:
         /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
       runtime permissions:
@@ -107,7 +107,7 @@ Queries:
 
 Dexopt state:
   [dev.tunekit.app]
-    path: /data/app/~~gn2j7o2ceMf13YG1wE5jsg==/dev.tunekit.app-A-s67fCeZJ-_6dzNhB3GJQ==/base.apk
+    path: /data/app/~~7Hemow2d2lIrrNYuk9dZoQ==/dev.tunekit.app-_C1mP5B0tef22UiClJy_-A==/base.apk
       x86_64: [status=run-from-apk] [reason=unknown]
   BgDexopt state:
     enabled:true
@@ -119,7 +119,7 @@ Dexopt state:
     mLastExecutionDurationIncludingSleepMs:0
     mLastExecutionStartUptimeMs:0
     mLastExecutionDurationMs:0
-    now:64803
+    now:44605
     mLastCancelledPackages:
     mFailedPackageNamesPrimary:
     mFailedPackageNamesSecondary:

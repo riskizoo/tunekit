@@ -1,2 +1,2 @@
-    topResumedActivity=ActivityRecord{525307b u0 dev.tunekit.app/.MainActivity} t10}
-  ResumedActivity: ActivityRecord{525307b u0 dev.tunekit.app/.MainActivity} t10}
+    topResumedActivity=ActivityRecord{8d9951c u0 dev.tunekit.app/.MainActivity} t10}
+  ResumedActivity: ActivityRecord{8d9951c u0 dev.tunekit.app/.MainActivity} t10}

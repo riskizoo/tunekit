@@ -1,81 +1,82 @@
-erver_strictmode (text, 1814 bytes)
+=================================
+2026-12-22 09:01:31 system_server_strictmode (text, 1185 bytes)
 Process: unknown
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 System-App: true
-Uptime-Millis: 46891
-Loop-Violation-Number: 10
-Duration-Millis: 148
+Uptime-Millis: 34967
 
-android.os.strictmode.DiskReadViolation
-	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1658)
-	at java.io.UnixFileSystem.list(UnixFileSystem.java:344)
-	at java.io.File.list(File.java:1129)
-	at com.android.internal.util.FileRotator.<init>(FileRotator.java:111)
-	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:205)
-	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:328)
-	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:139)
-	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:236)
-	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:198)
-	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:294)
-	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5162)
-	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5290)
-	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3812)
-	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(Unknown Source:0)
-	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5451)
-	at android.os.Handler.dispatchMessage(Handler.java:106)
-	at android.os.Looper.loopOnce(Looper.java:201)
-	at android.os.Looper.loop(Looper.java:288)
-	at android.os.HandlerThread.run(HandlerThread.java:67)
-	at com.android.server.ServiceThread.run(ServiceThread.java:44)
+android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1986)
+	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+	at android.hardware.HardwareBuffer.finalize(HardwareBuffer.java:278)
+	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
+	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
+	at java.lang.Daemons$Daemon.run(Daemons.java:140)
+	at java.lang.Thread.run(Thread.java:1012)
+Caused by: java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:272)
 
+A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 
 ========================================
-2026-12-22 08:50:49 system_app_wtf (text, 2484 bytes)
-Process: com.android.networkstack.process
-PID: 940
-UID: 1073
-Frozen: false
-Flags: 0x2888be4d
-Package: com.google.android.networkstack.tethering v33 (13-9895353)
-Package: com.google.android.cellbroadcastservice v300000000 (R-initial)
-Package: com.google.android.networkstack v331710000 (aml_net_331710000)
-Foreground: No
-Process-Runtime: 5718
-Subject: SystemServiceRegistry
+2026-12-22 09:01:38 system_server_wtf (text, 1454 bytes)
+Process: system_server
+Subject: ActivityManager
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 Dropped-Count: 0
 
-android.util.Log$TerribleFailure: No service published for: ethernet
-	at android.util.Log.wtf(Log.java:315)
-	at android.util.Log.wtf(Log.java:309)
-	at android.app.SystemServiceRegistry.onServiceNotFound(SystemServiceRegistry.java:1983)
-	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1912)
-	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1585)
-	at android.app.ContextImpl.getSystemService(ContextImpl.java:2120)
-	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:900)
-	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1590)
-	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2556)
-	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2530)
-	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:545)
-	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Unknown Source:0)
-	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1192)
-	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0$android-app-LoadedApk$ReceiverDispatcher$Args(LoadedApk.java:1790)
-	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+android.util.Log$TerribleFailure: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10115; uidState: BTOP; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<broadcast:1000:android.intent.action.LOCKED_BOOT_COMPLETED,reason:,reasonCode:LOCKED_BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null]
+	at android.util.Log.wtfQuiet(Log.java:325)
+	at android.util.Slog.wtfQuiet(Slog.java:227)
+	at com.android.server.am.ActiveServices.logFgsBackgroundStart(ActiveServices.java:6920)
+	at com.android.server.am.ActiveServices.startServiceLocked(ActiveServices.java:750)
+	at com.android.server.am.ActiveServices.startServiceLocked(ActiveServices.java:686)
+	at com.android.server.am.ActivityManagerService.startService(ActivityManagerService.java:12587)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2452)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2628)
+	at android.os.Binder.execTransactInternal(Binder.java:1280)
+	at android.os.Binder.execTransact(Binder.java:1244)
+
+========================================
+2026-12-22 09:01:40 system_server_strictmode (text, 2233 bytes)
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 41590
+
+android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1986)
+	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+	at android.app.usage.NetworkStats.finalize(NetworkStats.java:122)
+	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
+	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
+	at java.lang.Daemons$Daemon.run(Daemons.java:140)
+	at java.lang.Thread.run(Thread.java:1012)
+Caused by: java.lang.Throwable: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+	at android.app.usage.NetworkStats.<init>(NetworkStats.java:112)
+	at android.app.usage.NetworkStatsManager.querySummary(NetworkStatsManager.java:428)
+	at com.android.server.stats.pull.StatsPullAtomService.getUidNetworkStatsSnapshotForTemplate(StatsPullAtomService.java:1379)
+	at com.android.server.stats.pull.StatsPullAtomService.getDataUsageBytesTransferSnapshotForSub(StatsPullAtomService.java:1407)
+	at com.android.server.stats.pull.StatsPullAtomService.-$$Nest$mgetDataUsageBytesTransferSnapshotForSub(Unknown Source:0)
+	at com.android.server.stats.pull.StatsPullAtomService$StatsSubscriptionsListener.onSubscriptionsChanged(StatsPullAtomService.java:4938)
+	at android.telephony.TelephonyRegistryManager$1.lambda$onSubscriptionsChanged$0(TelephonyRegistryManager.java:125)
+	at android.telephony.TelephonyRegistryManager$1$$ExternalSyntheticLambda0.run(Unknown Source:2)
 	at android.os.Handler.handleCallback(Handler.java:942)
 	at android.os.Handler.dispatchMessage(Handler.java:99)
 	at android.os.Looper.loopOnce(Looper.java:201)
 	at android.os.Looper.loop(Looper.java:288)
 	at android.os.HandlerThread.run(HandlerThread.java:67)
-Caused by: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
-	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
-	at android.app.SystemServiceRegistry$136.createService(SystemServiceRegistry.java:1809)
-	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1908)
-	... 16 more
+
+A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 
 ========================================
-2026-12-22 08:50:55 system_app_wtf (text, 2710 bytes)
+2026-12-22 09:01:40 system_app_wtf (text, 2710 bytes)
 Process: com.android.networkstack.process
-PID: 940
+PID: 910
 UID: 1073
 Frozen: false
 Flags: 0x2888be4d
@@ -83,7 +84,7 @@ Package: com.google.android.networkstack.tethering v33 (13-9895353)
 Package: com.google.android.cellbroadcastservice v300000000 (R-initial)
 Package: com.google.android.networkstack v331710000 (aml_net_331710000)
 Foreground: No
-Process-Runtime: 12187
+Process-Runtime: 15508
 Subject: SystemServiceRegistry
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 Dropped-Count: 0
@@ -118,118 +119,11 @@ Caused by: android.os.ServiceManager$ServiceNotFoundException: No service publis
 	... 18 more
 
 ========================================
-2026-12-22 08:50:56 system_server_strictmode (text, 3722 bytes)
+2026-12-22 09:01:43 system_server_strictmode (text, 2859 bytes)
 Process: unknown
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 System-App: true
-Uptime-Millis: 47793
-
-android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1986)
-	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
-	at android.hardware.HardwareBuffer.finalize(HardwareBuffer.java:278)
-	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
-	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
-	at java.lang.Daemons$Daemon.run(Daemons.java:140)
-	at java.lang.Thread.run(Thread.java:1012)
-Caused by: java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
-	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:272)
-	at android.hardware.HardwareBuffer.createFromGraphicBuffer(HardwareBuffer.java:257)
-	at android.view.SurfaceControl$Transaction.setBuffer(SurfaceControl.java:3727)
-	at com.android.server.wm.ScreenRotationAnimation.<init>(ScreenRotationAnimation.java:263)
-	at com.android.server.wm.WindowManagerService.doStartFreezingDisplay(WindowManagerService.java:6231)
-	at com.android.server.wm.WindowManagerService.startFreezingDisplay(WindowManagerService.java:6190)
-	at com.android.server.wm.ActivityRecord.startFreezingScreen(ActivityRecord.java:6531)
-	at com.android.server.wm.ActivityRecord.startFreezingScreen(ActivityRecord.java:6503)
-	at com.android.server.wm.ActivityRecord.startFreezingScreenLocked(ActivityRecord.java:6498)
-	at com.android.server.wm.ActivityRecord.startFreezingScreenLocked(ActivityRecord.java:6480)
-	at com.android.server.wm.ActivityRecord.ensureActivityConfiguration(ActivityRecord.java:9421)
-	at com.android.server.wm.ActivityRecord.ensureActivityConfiguration(ActivityRecord.java:9277)
-	at com.android.server.wm.ActivityTaskManagerService.ensureConfigAndVisibilityAfterUpdate(ActivityTaskManagerService.java:5081)
-	at com.android.server.wm.ActivityTaskManagerService.updateConfigurationLocked(ActivityTaskManagerService.java:4361)
-	at com.android.server.wm.ActivityTaskManagerService.updateConfiguration(ActivityTaskManagerService.java:3694)
-	at com.android.server.wm.ActivityTaskManagerService.updateAssetConfiguration(ActivityTaskManagerService.java:4485)
-	at com.android.server.am.ProcessList.updateApplicationInfoLOSP(ProcessList.java:4692)
-	at com.android.server.am.ActivityManagerService.updateApplicationInfoLOSP(ActivityManagerService.java:18044)
-	at com.android.server.am.ActivityManagerService.scheduleApplicationInfoChanged(ActivityManagerService.java:18011)
-	at com.android.server.om.OverlayManagerService.updateActivityManager(OverlayManagerService.java:1439)
-	at com.android.server.om.OverlayManagerService.lambda$updateTargetPackagesLocked$1(OverlayManagerService.java:1390)
-	at com.android.server.om.OverlayManagerService.$r8$lambda$7_qFbBv0vShuS_A6BBTNDNEhaWs(Unknown Source:0)
-	at com.android.server.om.OverlayManagerService$$ExternalSyntheticLambda1.run(Unknown Source:8)
-	at android.os.Handler.handleCallback(Handler.java:942)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:201)
-	at android.os.Looper.loop(Looper.java:288)
-	at android.os.HandlerThread.run(HandlerThread.java:67)
-	at com.android.server.ServiceThread.run(ServiceThread.java:44)
-
-A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-
-========================================
-2026-12-22 08:50:56 system_server_strictmode (text, 2233 bytes)
-Process: unknown
-Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
-System-App: true
-Uptime-Millis: 47795
-
-android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1986)
-	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
-	at android.app.usage.NetworkStats.finalize(NetworkStats.java:122)
-	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
-	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
-	at java.lang.Daemons$Daemon.run(Daemons.java:140)
-	at java.lang.Thread.run(Thread.java:1012)
-Caused by: java.lang.Throwable: Explicit termination method 'close' not called
-	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-	at android.app.usage.NetworkStats.<init>(NetworkStats.java:112)
-	at android.app.usage.NetworkStatsManager.querySummary(NetworkStatsManager.java:428)
-	at com.android.server.stats.pull.StatsPullAtomService.getUidNetworkStatsSnapshotForTemplate(StatsPullAtomService.java:1379)
-	at com.android.server.stats.pull.StatsPullAtomService.getDataUsageBytesTransferSnapshotForSub(StatsPullAtomService.java:1407)
-	at com.android.server.stats.pull.StatsPullAtomService.-$$Nest$mgetDataUsageBytesTransferSnapshotForSub(Unknown Source:0)
-	at com.android.server.stats.pull.StatsPullAtomService$StatsSubscriptionsListener.onSubscriptionsChanged(StatsPullAtomService.java:4938)
-	at android.telephony.TelephonyRegistryManager$1.lambda$onSubscriptionsChanged$0(TelephonyRegistryManager.java:125)
-	at android.telephony.TelephonyRegistryManager$1$$ExternalSyntheticLambda0.run(Unknown Source:2)
-	at android.os.Handler.handleCallback(Handler.java:942)
-	at android.os.Handler.dispatchMessage(Handler.java:99)
-	at android.os.Looper.loopOnce(Looper.java:201)
-	at android.os.Looper.loop(Looper.java:288)
-	at android.os.HandlerThread.run(HandlerThread.java:67)
-
-A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-
-========================================
-2026-12-22 08:50:59 system_server_wtf (text, 1347 bytes)
-Process: system_server
-Subject: ActivityManager
-Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
-Dropped-Count: 0
-
-android.util.Log$TerribleFailure: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10133; uidState: IMPB; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null]
-	at android.util.Log.wtfQuiet(Log.java:325)
-	at android.util.Slog.wtfQuiet(Slog.java:227)
-	at com.android.server.am.ActiveServices.logFgsBackgroundStart(ActiveServices.java:6920)
-	at com.android.server.am.ActiveServices.startServiceLocked(ActiveServices.java:750)
-	at com.android.server.am.ActiveServices.startServiceLocked(ActiveServices.java:686)
-	at com.android.server.am.ActivityManagerService.startService(ActivityManagerService.java:12587)
-	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2452)
-	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2628)
-	at android.os.Binder.execTransactInternal(Binder.java:1280)
-	at android.os.Binder.execTransact(Binder.java:1244)
-
-========================================
-2026-12-22 08:51:12 event_log (text, 34 bytes)
-1797929472320,0,0,event_log_start
-
-========================================
-2026-12-22 08:51:13 system_server_strictmode (text, 2859 bytes)
-Process: unknown
-Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
-System-App: true
-Uptime-Millis: 54253
+Uptime-Millis: 43382
 
 android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1986)
@@ -267,16 +161,67 @@ Caused by: java.lang.Throwable: Explicit termination method 'close' not called
 A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
 
 ========================================
-2026-12-22 08:51:14 system_app_strictmode (text, 2886 bytes)
+2026-12-22 09:01:45 event_log (text, 34 bytes)
+1797930105360,0,0,event_log_start
+
+========================================
+2026-12-22 09:01:47 system_server_strictmode (text, 996 bytes)
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 49848
+
+android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: TaskOrganizerController.onTaskAppeared
+	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1991)
+	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:338)
+	at android.view.SurfaceControl.finalize(SurfaceControl.java:1682)
+	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
+	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
+	at java.lang.Daemons$Daemon.run(Daemons.java:140)
+	at java.lang.Thread.run(Thread.java:1012)
+
+A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: TaskOrganizerController.onTaskAppeared
+
+========================================
+2026-12-22 09:01:49 system_server_strictmode (text, 1523 bytes)
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 53084
+Loop-Violation-Number: 1
+Duration-Millis: 56
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1658)
+	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:250)
+	at java.io.File.isDirectory(File.java:843)
+	at com.android.server.wm.LaunchParamsPersister.loadLaunchParams(LaunchParamsPersister.java:130)
+	at com.android.server.wm.LaunchParamsPersister.onUnlockUser(LaunchParamsPersister.java:120)
+	at com.android.server.wm.ActivityTaskSupervisor.onUserUnlocked(ActivityTaskSupervisor.java:466)
+	at com.android.server.wm.ActivityTaskManagerService$Lifecycle.onUserUnlocked(ActivityTaskManagerService.java:1187)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:532)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:472)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:466)
+	at com.android.server.SystemServiceManager.onUserUnlocked(SystemServiceManager.java:394)
+	at com.android.server.am.UserController.handleMessage(UserController.java:2917)
+	at android.os.Handler.dispatchMessage(Handler.java:102)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.os.HandlerThread.run(HandlerThread.java:67)
+	at com.android.server.ServiceThread.run(ServiceThread.java:44)
+
+
+========================================
+2026-12-22 09:01:49 system_app_strictmode (text, 2886 bytes)
 Process: com.android.remoteprovisioner
-PID: 3689
+PID: 3396
 UID: 10150
 Frozen: false
 Flags: 0x3088be45
 Package: com.android.remoteprovisioner v33 (13)
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 System-App: true
-Uptime-Millis: 72518
+Uptime-Millis: 53211
 
 android.os.strictmode.UntaggedSocketViolation: Untagged socket detected; use TrafficStats.setTrafficStatsTag() to track all network usage
 	at android.os.StrictMode.onUntaggedSocket(StrictMode.java:2250)
@@ -313,54 +258,55 @@ android.os.strictmode.UntaggedSocketViolation: Untagged socket detected; use Tra
 Untagged socket detected; use TrafficStats.setTrafficStatsTag() to track all network usage
 
 ========================================
-2026-12-22 08:51:23 system_server_strictmode (text, 996 bytes)
-Process: unknown
+2026-12-22 09:01:49 system_app_strictmode (text, 3082 bytes)
+Process: com.android.remoteprovisioner
+PID: 3396
+UID: 10150
+Frozen: false
+Flags: 0x3088be45
+Package: com.android.remoteprovisioner v33 (13)
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 System-App: true
-Uptime-Millis: 67575
+Uptime-Millis: 53446
 
-android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: TaskOrganizerController.onTaskAppeared
-	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1991)
-	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:338)
-	at android.view.SurfaceControl.finalize(SurfaceControl.java:1682)
-	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
-	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
-	at java.lang.Daemons$Daemon.run(Daemons.java:140)
-	at java.lang.Thread.run(Thread.java:1012)
+android.os.strictmode.UntaggedSocketViolation: Untagged socket detected; use TrafficStats.setTrafficStatsTag() to track all network usage
+	at android.os.StrictMode.onUntaggedSocket(StrictMode.java:2250)
+	at android.os.StrictMode.noteUntaggedSocket(StrictMode.java:2699)
+	at android.net.TrafficStats$SocketTagger.tag(TrafficStats.java:255)
+	at libcore.io.BlockGuardOs.tagSocket(BlockGuardOs.java:55)
+	at libcore.io.BlockGuardOs.socket(BlockGuardOs.java:404)
+	at libcore.io.ForwardingOs.socket(ForwardingOs.java:821)
+	at libcore.io.IoBridge.socket(IoBridge.java:840)
+	at java.net.PlainSocketImpl.socketCreate(PlainSocketImpl.java:128)
+	at java.net.AbstractPlainSocketImpl.create(AbstractPlainSocketImpl.java:128)
+	at java.net.Socket.createImpl(Socket.java:514)
+	at java.net.Socket.getImpl(Socket.java:577)
+	at java.net.Socket.setSoTimeout(Socket.java:1203)
+	at com.android.okhttp.internal.io.RealConnection.connectSocket(RealConnection.java:143)
+	at com.android.okhttp.internal.io.RealConnection.connect(RealConnection.java:116)
+	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:186)
+	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:128)
+	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:97)
+	at com.android.okhttp.internal.http.HttpEngine.connect(HttpEngine.java:289)
+	at com.android.okhttp.internal.http.HttpEngine.sendRequest(HttpEngine.java:232)
+	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:465)
+	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.connect(HttpURLConnectionImpl.java:131)
+	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getOutputStream(HttpURLConnectionImpl.java:262)
+	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getOutputStream(DelegatingHttpsURLConnection.java:219)
+	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getOutputStream(HttpsURLConnectionImpl.java:30)
+	at com.android.remoteprovisioner.ServerInterface.requestSignedCertificates(ServerInterface.java:75)
+	at com.android.remoteprovisioner.Provisioner.provisionCerts(Provisioner.java:93)
+	at com.android.remoteprovisioner.PeriodicProvisioner.batchProvision(PeriodicProvisioner.java:173)
+	at com.android.remoteprovisioner.service.GenerateRkpKeyService$1.checkAndFillPool(GenerateRkpKeyService.java:136)
+	at com.android.remoteprovisioner.service.GenerateRkpKeyService$1.notifyKeyGenerated(GenerateRkpKeyService.java:88)
+	at android.security.IGenerateRkpKeyService$Stub.onTransact(IGenerateRkpKeyService.java:108)
+	at android.os.Binder.execTransactInternal(Binder.java:1285)
+	at android.os.Binder.execTransact(Binder.java:1244)
 
-A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: TaskOrganizerController.onTaskAppeared
-
-========================================
-2026-12-22 08:51:45 system_server_strictmode (text, 1524 bytes)
-Process: unknown
-Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
-System-App: true
-Uptime-Millis: 103975
-Loop-Violation-Number: 1
-Duration-Millis: 33
-
-android.os.strictmode.DiskReadViolation
-	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1658)
-	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:250)
-	at java.io.File.isDirectory(File.java:843)
-	at com.android.server.wm.LaunchParamsPersister.loadLaunchParams(LaunchParamsPersister.java:130)
-	at com.android.server.wm.LaunchParamsPersister.onUnlockUser(LaunchParamsPersister.java:120)
-	at com.android.server.wm.ActivityTaskSupervisor.onUserUnlocked(ActivityTaskSupervisor.java:466)
-	at com.android.server.wm.ActivityTaskManagerService$Lifecycle.onUserUnlocked(ActivityTaskManagerService.java:1187)
-	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:532)
-	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:472)
-	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:466)
-	at com.android.server.SystemServiceManager.onUserUnlocked(SystemServiceManager.java:394)
-	at com.android.server.am.UserController.handleMessage(UserController.java:2917)
-	at android.os.Handler.dispatchMessage(Handler.java:102)
-	at android.os.Looper.loopOnce(Looper.java:201)
-	at android.os.Looper.loop(Looper.java:288)
-	at android.os.HandlerThread.run(HandlerThread.java:67)
-	at com.android.server.ServiceThread.run(ServiceThread.java:44)
-
+Untagged socket detected; use TrafficStats.setTrafficStatsTag() to track all network usage
 
 ========================================
-2026-12-22 08:51:46 SYSTEM_BOOT (text, 493 bytes)
+2026-12-22 09:01:50 SYSTEM_BOOT (text, 493 bytes)
 isPrevious: false
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 Hardware: goldfish_x86_64
@@ -371,15 +317,15 @@ Kernel: Linux version 5.15.119-android13-8-00034-gd34029c8258b-ab10871489 (build
 
 
 ========================================
-2026-12-22 08:51:54 system_app_wtf (text, 2167 bytes)
+2026-12-22 09:01:59 system_app_wtf (text, 2167 bytes)
 Process: com.android.settings
-PID: 1101
+PID: 1091
 UID: 1000
 Frozen: false
 Flags: 0x38c9be45
 Package: com.android.settings v33 (13)
 Foreground: No
-Process-Runtime: 69951
+Process-Runtime: 34001
 Subject: SystemServiceRegistry
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 Dropped-Count: 0
@@ -410,15 +356,54 @@ Caused by: android.os.ServiceManager$ServiceNotFoundException: No service publis
 	... 14 more
 
 ========================================
-2026-12-22 08:52:04 system_app_wtf (text, 3398 bytes)
+2026-12-22 09:02:03 system_app_strictmode (text, 2088 bytes)
+Process: com.android.remoteprovisioner
+PID: 3396
+UID: 10150
+Frozen: false
+Flags: 0x3088be45
+Package: com.android.remoteprovisioner v33 (13)
+Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 67080
+
+android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1986)
+	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+	at android.media.MediaDrm.finalize(MediaDrm.java:2558)
+	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
+	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
+	at java.lang.Daemons$Daemon.run(Daemons.java:140)
+	at java.lang.Thread.run(Thread.java:1012)
+Caused by: java.lang.Throwable: Explicit termination method 'release' not called
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+	at android.media.MediaDrm.<init>(MediaDrm.java:296)
+	at com.android.remoteprovisioner.WidevineProvisioner.isWidevineProvisioningNeeded(WidevineProvisioner.java:95)
+	at com.android.remoteprovisioner.BootReceiver.onReceive(BootReceiver.java:83)
+	at android.app.ActivityThread.handleReceiver(ActivityThread.java:4307)
+	at android.app.ActivityThread.-$$Nest$mhandleReceiver(Unknown Source:0)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2153)
+	at android.os.Handler.dispatchMessage(Handler.java:106)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+
+========================================
+2026-12-22 09:02:08 system_app_wtf (text, 3398 bytes)
 Process: com.android.settings
-PID: 1101
+PID: 1091
 UID: 1000
 Frozen: false
 Flags: 0x38c9be45
 Package: com.android.settings v33 (13)
 Foreground: No
-Process-Runtime: 80054
+Process-Runtime: 43033
 Subject: SystemServiceRegistry
 Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
 Dropped-Count: 0
@@ -460,4 +445,25 @@ Caused by: android.os.ServiceManager$ServiceNotFoundException: No service publis
 	at android.app.SystemServiceRegistry$136.createService(SystemServiceRegistry.java:1809)
 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1908)
 	... 27 more
+
+========================================
+2026-12-22 09:02:12 system_server_wtf (text, 1394 bytes)
+Process: system_server
+Subject: SettingsToPropertiesMapper
+Build: google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys
+Dropped-Count: 0
+
+android.util.Log$TerribleFailure: com.yelp.android,0,com.yy.biu,0,com.groupme.android,0,air.tv.douyu.android,0,com.baidu.mbaby,0,com.vlocker.locker,0,com.znxh.hyhuo,0,com.yixia.xiaokaxiu,0 exceeds system property max length.
+	at android.util.Log.wtf(Log.java:315)
+	at android.util.Slog.wtf(Slog.java:220)
+	at com.android.server.am.SettingsToPropertiesMapper.log(SettingsToPropertiesMapper.java:268)
+	at com.android.server.am.SettingsToPropertiesMapper.setProperty(SettingsToPropertiesMapper.java:244)
+	at com.android.server.am.SettingsToPropertiesMapper.lambda$updatePropertiesFromSettings$0(SettingsToPropertiesMapper.java:163)
+	at com.android.server.am.SettingsToPropertiesMapper.$r8$lambda$u4ZAQtUCEQrnijBladIz73BixoE(Unknown Source:0)
+	at com.android.server.am.SettingsToPropertiesMapper$$ExternalSyntheticLambda0.onPropertiesChanged(Unknown Source:2)
+	at android.provider.DeviceConfig.lambda$handleChange$0(DeviceConfig.java:1204)
+	at android.provider.DeviceConfig$$ExternalSyntheticLambda0.run(Unknown Source:4)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+	at java.lang.Thread.run(Thread.java:1012)
 

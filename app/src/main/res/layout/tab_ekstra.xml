@@ -43,6 +43,19 @@
             android:layout_marginTop="12dp"
             android:text="Cek CPU (dumpsys cpuinfo)" />
 
+        <Button
+            android:id="@+id/btn_appclear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Hapus data &amp; cache (pilih app)" />
+
+        <Button
+            android:id="@+id/btn_forcestop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Paksa berhenti (pilih app)" />
+
         <TextView
             android:id="@+id/tv_out_ekstra"
             android:layout_width="match_parent"

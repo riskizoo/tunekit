@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -9,9 +10,17 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:contentDescription="Logo TuneKit"
+            app:srcCompat="@drawable/ic_launcher_foreground" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:text="Tentang TuneKit"
             android:textAppearance="?attr/textAppearanceTitleMedium" />
 
@@ -19,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="TuneKit v0.1.0 (debug)\n\nApp tuner Android dengan core Rust (UniFFI) dan eksekusi shell lewat Shizuku.\n\n- TANPA izin INTERNET\n- TANPA PacketSDK / sharing bandwidth\n- Semua perintah berisiko wajib konfirmasi + perintah pemulihan\n- Tidak ada perintah yang bisa merusak perangkat (anti-brick)\n\nFitur BELUM diuji di perangkat nyata.\n\nBranding orisinal TuneKit."
+            android:text="TuneKit v0.1.1 (debug)\n\nApp tuner Android dengan core Rust (UniFFI) dan eksekusi shell lewat Shizuku.\n\n- TANPA izin INTERNET\n- TANPA PacketSDK / sharing bandwidth\n- Semua perintah berisiko wajib konfirmasi + perintah pemulihan\n- Tidak ada perintah yang bisa merusak perangkat (anti-brick)\n\nUji emulator: install, launch, UI, dan navigasi terbukti jalan. Eksekusi shell via Shizuku perlu diuji di perangkat nyata.\n\nBranding orisinal TuneKit."
             android:textAppearance="?attr/textAppearanceBodyMedium" />
 
     </LinearLayout>

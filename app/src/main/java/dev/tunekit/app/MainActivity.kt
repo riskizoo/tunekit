@@ -18,6 +18,7 @@ import rikka.shizuku.Shizuku
 import uniffi.tunekit_core.Preset
 import uniffi.tunekit_core.ShellCommand
 import uniffi.tunekit_core.TunekitCore
+import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListener {
 
@@ -27,7 +28,17 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
     private val tabViews = ArrayList<View>()
     private var chart: RamChartView? = null
     private var dashboardOut: TextView? = null
+    private var shizukuStatus: TextView? = null
     private var ramOut: TextView? = null
+    private var ekstraOut: TextView? = null
+
+    // Semua eksekusi shell di thread latar supaya UI tidak macet saat
+    // menunggu binder Shizuku UserService (terutama bind pertama).
+    private val shellExec = Executors.newSingleThreadExecutor()
+
+    private val binderListener = Runnable {
+        runOnUiThread { updateShizukuStatus() }
+    }
 
     private val layouts = listOf(
         R.layout.tab_dashboard,
@@ -63,11 +74,19 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
         bindActions()
 
         Shizuku.addRequestPermissionResultListener(this)
+        Shizuku.addBinderReceivedListenerSticky(binderListener)
+        updateShizukuStatus()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateShizukuStatus()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         Shizuku.removeRequestPermissionResultListener(this)
+        try { Shizuku.removeBinderReceivedListener(binderListener) } catch (e: Exception) {}
     }
 
     override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
@@ -75,6 +94,7 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
             if (grantResult == PackageManager.PERMISSION_GRANTED) "Izin Shizuku diberikan"
             else "Izin Shizuku ditolak"
         )
+        updateShizukuStatus()
     }
 
     private fun bindActions() {
@@ -82,7 +102,14 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
         val dash = tabViews[0]
         chart = dash.findViewById(R.id.chart_ram)
         dashboardOut = dash.findViewById(R.id.tv_out_dashboard)
+        shizukuStatus = dash.findViewById(R.id.tv_shizuku_status)
         dash.findViewById<Button>(R.id.btn_refresh).setOnClickListener { refreshDashboard() }
+        dash.findViewById<Button>(R.id.btn_shizuku_perm).setOnClickListener {
+            if (ensureShell()) {
+                toast("Shizuku siap, tekan Segarkan.")
+                updateShizukuStatus()
+            }
+        }
 
         // Preset (varian enum UniFFI = SCREAMING_SNAKE_CASE)
         val preset = tabViews[1]
@@ -131,6 +158,7 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
 
         // Ekstra
         val ekstra = tabViews[5]
+        ekstraOut = ekstra.findViewById(R.id.tv_out_ekstra)
         ekstra.findViewById<Button>(R.id.btn_renice).setOnClickListener {
             val p = ekstra.findViewById<EditText>(R.id.et_pkg).text.toString().trim()
             val prio = ekstra.findViewById<EditText>(R.id.et_prio).text.toString().toIntOrNull()
@@ -139,6 +167,10 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
         }
         ekstra.findViewById<Button>(R.id.btn_cpuinfo)
             .setOnClickListener { runSafe("CPU") { core.buildMonitorCpu() } }
+        ekstra.findViewById<Button>(R.id.btn_appclear)
+            .setOnClickListener { pickApp(single = true) }
+        ekstra.findViewById<Button>(R.id.btn_forcestop)
+            .setOnClickListener { pickApp(single = false) }
     }
 
     private fun bindSwitch(sw: Switch, label: String, build: (Boolean) -> List<ShellCommand>) {
@@ -161,26 +193,42 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
         }
     }
 
+    private fun updateShizukuStatus() {
+        shizukuStatus?.text = when {
+            !ShellRunner.available() ->
+                "Shizuku: TIDAK AKTIF. Buka aplikasi Shizuku lalu jalankan servernya."
+            !ShellRunner.hasPermission() ->
+                "Shizuku: aktif, izin belum diberikan. Tekan 'Beri izin Shizuku'."
+            else -> "Shizuku: aktif dan diizinkan."
+        }
+    }
+
     private fun refreshDashboard() {
         if (!ensureShell()) return
-        try {
-            val out = ShellRunner.run("dumpsys meminfo")
-            val info = core.parseMeminfo(out)
-            val totalKb = info.totalRamKb.toLong()
-            val freeKb = info.freeRamKb.toLong()
-            val total = totalKb.toFloat()
-            if (total > 0f) {
-                val used = (totalKb - freeKb).coerceAtLeast(0L).toFloat() / total
-                chart?.addPoint(used)
+        dashboardOut?.text = "Mengambil data meminfo..."
+        shellExec.execute {
+            try {
+                val out = ShellRunner.run("dumpsys meminfo")
+                val info = core.parseMeminfo(out)
+                val totalKb = info.totalRamKb.toLong()
+                val freeKb = info.freeRamKb.toLong()
+                val total = totalKb.toFloat()
+                val text =
+                    "Total: ${totalKb / 1024} MB\n" +
+                    "Bebas: ${freeKb / 1024} MB\n" +
+                    "Terpakai: ${info.usedRamKb.toLong() / 1024} MB\n" +
+                    "Buffer: ${info.buffersKb.toLong() / 1024} MB\n" +
+                    "Cache: ${info.cachedKb.toLong() / 1024} MB"
+                runOnUiThread {
+                    if (total > 0f) {
+                        val used = (totalKb - freeKb).coerceAtLeast(0L).toFloat() / total
+                        chart?.addPoint(used)
+                    }
+                    dashboardOut?.text = text
+                }
+            } catch (e: Exception) {
+                runOnUiThread { dashboardOut?.text = "Gagal: ${e.message}" }
             }
-            dashboardOut?.text =
-                "Total: ${totalKb / 1024} MB\n" +
-                "Bebas: ${freeKb / 1024} MB\n" +
-                "Terpakai: ${info.usedRamKb.toLong() / 1024} MB\n" +
-                "Buffer: ${info.buffersKb.toLong() / 1024} MB\n" +
-                "Cache: ${info.cachedKb.toLong() / 1024} MB"
-        } catch (e: Exception) {
-            dashboardOut?.text = "Gagal: ${e.message}"
         }
     }
 
@@ -211,17 +259,118 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
 
     private fun execute(cmds: List<ShellCommand>, label: String) {
         if (!ensureShell()) return
-        val sb = StringBuilder()
-        for (c in cmds) {
-            sb.append("$ ").append(c.cmd).append('\n')
-            try {
-                sb.append(ShellRunner.run(c.cmd)).append('\n')
-            } catch (e: Exception) {
-                sb.append("Gagal: ").append(e.message).append('\n')
+        shellExec.execute {
+            val sb = StringBuilder()
+            for (c in cmds) {
+                sb.append("$ ").append(c.cmd).append('\n')
+                try {
+                    sb.append(ShellRunner.run(c.cmd)).append('\n')
+                } catch (e: Exception) {
+                    sb.append("Gagal: ").append(e.message).append('\n')
+                }
+                c.restoreCmd?.let { sb.append("(pulihkan dengan: ").append(it).append(")\n") }
             }
-            c.restoreCmd?.let { sb.append("(pulihkan dengan: ").append(it).append(")\n") }
+            val out = sb.toString()
+            runOnUiThread { showOutput(label, out) }
         }
-        showOutput(label, sb.toString())
+    }
+
+    /** Jalankan perintah shell mentah di thread latar, hasil ke callback di UI thread. */
+    private fun shellAsync(label: String, cmds: List<String>, onUi: (String) -> Unit) {
+        if (!ensureShell()) return
+        shellExec.execute {
+            val sb = StringBuilder()
+            for (c in cmds) {
+                sb.append("$ ").append(c).append('\n')
+                try {
+                    sb.append(ShellRunner.run(c)).append('\n')
+                } catch (e: Exception) {
+                    sb.append("Gagal: ").append(e.message).append('\n')
+                }
+            }
+            val out = sb.toString()
+            runOnUiThread {
+                ekstraOut?.text = out
+                showOutput(label, out)
+            }
+        }
+    }
+
+    /** Pilih aplikasi dari daftar app pihak ketiga (pm list packages -3).
+     *  single=true: pm clear (hapus data & cache, konfirmasi keras ketik HAPUS)
+     *  single=false: paksa berhenti (pilih beberapa app, wajib konfirmasi) */
+    private fun pickApp(single: Boolean) {
+        if (!ensureShell()) return
+        toast("Mengambil daftar aplikasi...")
+        shellExec.execute {
+            val out = try {
+                ShellRunner.run("pm list packages -3")
+            } catch (e: Exception) {
+                null
+            }
+            val pkgs = out?.lineSequence()
+                ?.filter { it.startsWith("package:") }
+                ?.map { it.removePrefix("package:").trim() }
+                ?.filter { it.isNotBlank() }
+                ?.sorted()
+                ?.toList()
+                .orEmpty()
+            runOnUiThread {
+                if (pkgs.isEmpty()) {
+                    ekstraOut?.text = "Gagal mengambil daftar app: ${out ?: "error"}"
+                    toast("Gagal mengambil daftar aplikasi.")
+                    return@runOnUiThread
+                }
+                if (single) pickSingle(pkgs) else pickMulti(pkgs)
+            }
+        }
+    }
+
+    private fun pickSingle(pkgs: List<String>) {
+        AlertDialog.Builder(this)
+            .setTitle("Pilih app untuk hapus data & cache")
+            .setItems(pkgs.toTypedArray()) { _, i ->
+                val p = pkgs[i]
+                hardConfirm(
+                    "pm clear $p",
+                    "SEMUA data aplikasi $p (login, pengaturan, database, cache) akan DIHAPUS PERMANEN dan tidak bisa dipulihkan.\n\nKetik HAPUS untuk konfirmasi."
+                ) {
+                    shellAsync("pm clear $p", listOf("pm clear --user 0 $p")) {
+                        dashboardOut?.text = "pm clear $p selesai (lihat tab Ekstra untuk detail)."
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun pickMulti(pkgs: List<String>) {
+        val sel = BooleanArray(pkgs.size)
+        AlertDialog.Builder(this)
+            .setTitle("Pilih app untuk dipaksa berhenti")
+            .setMultiChoiceItems(pkgs.toTypedArray(), sel) { _, which, checked -> sel[which] = checked }
+            .setPositiveButton("Lanjut") { _, _ ->
+                val chosen = pkgs.filterIndexed { i, _ -> sel[i] }
+                if (chosen.isEmpty()) {
+                    toast("Tidak ada app dipilih.")
+                    return@setPositiveButton
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("Konfirmasi paksa berhenti")
+                    .setMessage(
+                        "App berikut akan DIPAKSA BERHENTI (prosesnya ditutup, data tidak hilang):\n\n" +
+                        chosen.joinToString("\n") + "\n\nLanjutkan?"
+                    )
+                    .setPositiveButton("Jalankan") { _, _ ->
+                        shellAsync("Paksa berhenti ${chosen.size} app", chosen.map { "am force-stop $it" }) {
+                            dashboardOut?.text = "${chosen.size} app dipaksa berhenti (detail di tab Ekstra)."
+                        }
+                    }
+                    .setNegativeButton("Batal", null)
+                    .show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun hardConfirm(title: String, message: String, onOk: () -> Unit) {
@@ -242,11 +391,13 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
     private fun ensureShell(): Boolean {
         if (!ShellRunner.available()) {
             toast("Shizuku tidak aktif. Buka aplikasi Shizuku lalu jalankan layanannya.")
+            updateShizukuStatus()
             return false
         }
         if (!ShellRunner.hasPermission()) {
             ShellRunner.request()
             toast("Izin Shizuku diminta — setujui lalu coba lagi.")
+            updateShizukuStatus()
             return false
         }
         return true

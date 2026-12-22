@@ -8,7 +8,10 @@ import rikka.shizuku.Shizuku
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Eksekusi shell lewat Shizuku via UserService (newProcess sudah private di API 13.x).
+/** Eksekusi shell lewat Shizuku via UserService.
+ *  - bind dicoba dengan version 1 lalu 2 (version bump memaksa server Shizuku
+ *    membuang cache proses :shell yang basi, mis. setelah app di-install ulang)
+ *  - dipanggil dari thread latar (executor di MainActivity), bukan main thread
  *  Tidak ada jaringan sama sekali. */
 object ShellRunner {
 
@@ -44,22 +47,36 @@ object ShellRunner {
 
     fun run(cmd: String): String {
         val s = svc ?: bindAndWait()
-        return s.run(cmd)
+        return try {
+            s.run(cmd)
+        } catch (e: Exception) {
+            // binder user service bisa mati (mis. app di-update) -> reset lalu coba bind ulang sekali
+            svc = null
+            val s2 = bindAndWait()
+            s2.run(cmd)
+        }
     }
 
     @Synchronized
     private fun bindAndWait(): IShellService {
         svc?.let { return it }
-        val args = Shizuku.UserServiceArgs(ComponentName("dev.tunekit.app", ShellService::class.java.name))
-            .processNameSuffix("shell")
-            .debuggable(false)
-            .version(1)
-        val l = CountDownLatch(1)
-        latch = l
-        Shizuku.bindUserService(args, conn)
-        if (!l.await(15, TimeUnit.SECONDS) || svc == null) {
-            throw IllegalStateException("Gagal menghubungkan service shell Shizuku")
+        for (v in intArrayOf(1, 2)) {
+            val args = Shizuku.UserServiceArgs(ComponentName("dev.tunekit.app", ShellService::class.java.name))
+                .processNameSuffix("shell")
+                .debuggable(false)
+                .version(v)
+            val l = CountDownLatch(1)
+            latch = l
+            Shizuku.bindUserService(args, conn)
+            if (l.await(20, TimeUnit.SECONDS) && svc != null) {
+                return svc!!
+            }
+            svc = null
         }
-        return svc!!
+        throw IllegalStateException(
+            "Gagal menghubungkan service shell Shizuku " +
+            "(Shizuku aktif=${available()}, izin=${hasPermission()}). " +
+            "Coba: buka aplikasi Shizuku, hentikan lalu jalankan lagi servernya, lalu tekan Segarkan."
+        )
     }
 }

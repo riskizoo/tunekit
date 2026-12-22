@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uji TuneKit di emulator (revisi 5):
+# Uji TuneKit di emulator (revisi 6):
 # - install x86_64 native dulu (APK universal), fallback --abi arm64-v8a
 # - Shizuku server via app_process (setsid+nohup agar bertahan), Shizuku app distop sebelum launch TuneKit
 # - grant API_V23, restart TuneKit, Segarkan, preset Seimbang
@@ -39,7 +39,7 @@ adb install -r app.apk > emu-test/install-tunekit.txt 2>&1 || adb install --abi 
 adb shell pm path dev.tunekit.app >> emu-test/install-tunekit.txt 2>&1
 note "install TuneKit: $(grep -c Success emu-test/install-tunekit.txt) x Success"
 
-SHIZUKU_URL=$(curl -s https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^"]*release\.apk' | tail -1)
+SHIZUKU_URL=$(curl -s https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^\"]*release\.apk' | tail -1)
 echo "$SHIZUKU_URL" > emu-test/shizuku-url.txt
 curl -sL -o shizuku.apk "$SHIZUKU_URL"
 adb install -r shizuku.apk > emu-test/install-shizuku.txt 2>&1
@@ -62,7 +62,7 @@ adb exec-out screencap -p > emu-test/01-shizuku-app.png
 APK_PATH=$(adb shell pm path moe.shizuku.privileged.api | head -1 | sed 's/package://' | tr -d '\r')
 note "APK Shizuku: $APK_PATH"
 : > emu-test/shizuku-starter.txt
-adb shell "setsid nohup CLASSPATH=$APK_PATH app_process /system/bin --nice-name=rikka.shizuku rikka.shizuku.server.ShizukuService >/data/local/tmp/shizuku-server.log 2>&1 < /dev/null &" >> emu-test/shizuku-starter.txt 2>&1
+adb shell "CLASSPATH=$APK_PATH setsid nohup app_process /system/bin --nice-name=rikka.shizuku rikka.shizuku.server.ShizukuService >/data/local/tmp/shizuku-server.log 2>&1 </dev/null &" >> emu-test/shizuku-starter.txt 2>&1
 for i in $(seq 1 12); do
   sleep 5
   if adb shell ps -A 2>/dev/null | grep -qiE 'rikka.shizuku|shizuku_server'; then note "shizuku server JALAN (tahap $i)"; break; fi
@@ -129,7 +129,7 @@ adb shell dumpsys dropbox --print 2>/dev/null | tail -c 30000 > emu-test/dropbox
 
 # 8) Ringkasan (termasuk notes.txt yang di-append selama uji)
 {
-  echo "# Uji emulator TuneKit (revisi 5)"
+  echo "# Uji emulator TuneKit (revisi 6)"
   echo ""
   echo "## ABI emulator"
   cat emu-test/abilist.txt

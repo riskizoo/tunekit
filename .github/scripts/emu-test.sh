@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uji TuneKit di emulator (revisi 3): install x86_64 native dulu (APK build kini universal,
+# Uji TuneKit di emulator (revisi 4): install x86_64 native dulu (APK build kini universal,
 # berisi lib x86_64), fallback --abi arm64-v8a; Shizuku via starter adb dengan retry.
 set +e
 cd "$GITHUB_WORKSPACE" || exit 1
@@ -12,7 +12,7 @@ dump_ui() { # $1 file tujuan
 
 tap_text() { # $1 file ui dump, $2 potongan teks
   local node b x1 y1 x2 y2
-  node=$(grep -o '<node[^>]*text="[^"]*'"$2"'["]*[^"]*"[^>]*' "$1" 2>/dev/null | head -1)
+  node=$(grep -o '<node[^>]*text="[^"]*'"$2"'["\]*[^"]*"[^>]*' "$1" 2>/dev/null | head -1)
   if [ -z "$node" ]; then
     echo "tap_text: teks '$2' tidak ditemukan di $1" >> emu-test/EMU.md
     return 1
@@ -71,9 +71,19 @@ fi
 adb shell ps -A | grep -i shizuku > emu-test/shizuku-proc.txt 2>&1
 adb shell pm grant dev.tunekit.app moe.shizuku.manager.permission.API_V23 >> emu-test/shizuku-starter.txt 2>&1
 
-# 4) Launch TuneKit
+# 4) Launch TuneKit (Shizuku app distop agar tidak menutupi foreground; server-nya memang tidak jalan)
+adb shell am force-stop moe.shizuku.privileged.api 2>/dev/null
+sleep 1
 adb shell am start -W -n dev.tunekit.app/.MainActivity > emu-test/am-start.txt 2>&1
 sleep 5
+{ adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity|mFocusedWindow' | head -3; } > emu-test/foreground.txt
+if ! grep -q tunekit emu-test/foreground.txt; then
+  echo "foreground bukan TuneKit, start ulang" >> emu-test/am-start.txt
+  adb shell am start -W -n dev.tunekit.app/.MainActivity >> emu-test/am-start.txt 2>&1
+  sleep 5
+  { adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity|mFocusedWindow' | head -3; } > emu-test/foreground.txt
+fi
+cat emu-test/foreground.txt >> emu-test/am-start.txt
 adb exec-out screencap -p > emu-test/02-tunekit-launch.png
 
 dump_ui emu-test/ui-launch.xml
@@ -106,12 +116,13 @@ dump_ui emu-test/ui-preset-result.xml
 grep -o 'text="[^"]\{4,\}"' emu-test/ui-preset-result.xml | head -40 > emu-test/preset-result-text.txt
 tap_text emu-test/ui-preset-result.xml "OK" 2>/dev/null
 
-# 7) Logcat
-adb logcat -d 2>&1 | tail -c 250000 > emu-test/logcat.txt
+# 7) Logcat (window lebih panjang + deteksi crash)
+adb logcat -d -t 5000 > emu-test/logcat.txt 2>&1
+adb logcat -d 2>&1 | grep -E 'FATAL EXCEPTION|Force finishing activity|Process .*dev\.tunekit' | tail -20 > emu-test/crash.txt 2>&1
 
 # 8) Ringkasan
 {
-  echo "# Uji emulator TuneKit (revisi 3)"
+  echo "# Uji emulator TuneKit (revisi 4)"
   echo ""
   echo "## ABI emulator"
   cat emu-test/abilist.txt
@@ -119,8 +130,11 @@ adb logcat -d 2>&1 | tail -c 250000 > emu-test/logcat.txt
   echo "## Install TuneKit"
   cat emu-test/install-tunekit.txt
   echo ""
-  echo "## am start -W"
+  echo "## am start -W + foreground"
   cat emu-test/am-start.txt
+  echo ""
+  echo "## Crash check"
+  cat emu-test/crash.txt
   echo ""
   echo "## Shizuku starter + grant"
   tail -30 emu-test/shizuku-starter.txt

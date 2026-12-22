@@ -1,0 +1,11 @@
+[08:27:54] install TuneKit: 1 x Success
+[08:28:01] install Shizuku: 1 x Success
+[08:28:12] APK Shizuku: /data/app/~~DoJ5uZAcVbAuXWgkdSd6Yw==/moe.shizuku.privileged.api-5rLHHCvHr1ZK9rL95y4p1g==/base.apk
+[08:29:14] pm grant API_V23 selesai
+[08:29:23] pidof tunekit: 
+[08:29:27] tap_text: teks 'Segarkan' TIDAK ditemukan di emu-test/ui-launch.xml
+[08:29:36] Total meminfo muncul: 0
+[08:29:36] tap_text: teks 'Preset' TIDAK ditemukan di emu-test/ui-dashboard.xml
+[08:29:40] tap_text: teks 'Seimbang' TIDAK ditemukan di emu-test/ui-preset.xml
+[08:29:46] dialog preset: 0 tombol OK
+[08:29:46] tap_text: teks 'OK' TIDAK ditemukan di emu-test/ui-preset-dialog.xml

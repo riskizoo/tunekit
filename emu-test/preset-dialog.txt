@@ -6,4 +6,3 @@ text="Pairing"
 text="Start"
 text="Start by connecting to a computer"
 text="Shizuku"
-dialog konfirmasi tidak muncul (kemungkinan preset langsung aman atau Shizuku belum aktif)

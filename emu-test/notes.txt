@@ -1,17 +1,14 @@
-[08:35:00] install TuneKit: 1 x Success
-[08:35:05] install Shizuku: 1 x Success
-[08:35:15] APK Shizuku: /data/app/~~4tvznk693F4vstTqW0FLlg==/moe.shizuku.privileged.api-B5IeftmLzGDcCcm1jVoqwg==/base.apk
-[08:36:19] pm grant API_V23 selesai
-[08:36:28] pidof tunekit: 
-[08:36:28] foreground:       topResumedActivity=ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
-  ResumedActivity: ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
-[08:36:28] foreground bukan TuneKit, start ulang
-[08:36:35] foreground setelah retry:       topResumedActivity=ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
-  ResumedActivity: ActivityRecord{c3aa123 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
-[08:36:35] pidof tunekit akhir: 6715
-[08:36:38] tap_text: teks 'Segarkan' TIDAK ditemukan di emu-test/ui-launch.xml
-[08:36:47] Total meminfo muncul: 0
-[08:36:47] tap_text: teks 'Preset' TIDAK ditemukan di emu-test/ui-dashboard.xml
-[08:36:51] tap_text: teks 'Seimbang' TIDAK ditemukan di emu-test/ui-preset.xml
-[08:36:58] dialog preset: 0 tombol OK
-[08:36:58] tap_text: teks 'OK' TIDAK ditemukan di emu-test/ui-preset-dialog.xml
+[08:51:03] install TuneKit: 1 x Success
+[08:51:06] install Shizuku: 1 x Success
+[08:51:16] APK Shizuku: /data/app/~~GNPDSADrYLMv9ituPmfrOQ==/moe.shizuku.privileged.api-6WEsQqiS5wy4Wroflt3AMA==/base.apk
+[08:52:19] pm grant API_V23 selesai
+[08:52:29] pidof tunekit: 6039
+[08:52:29] foreground:     topResumedActivity=ActivityRecord{525307b u0 dev.tunekit.app/.MainActivity} t10}
+  ResumedActivity: ActivityRecord{525307b u0 dev.tunekit.app/.MainActivity} t10}
+[08:52:29] pidof tunekit akhir: 6039
+[08:52:33] tap_text: '354' di 160,378
+[08:52:42] Total meminfo muncul: 0
+[08:52:42] tap_text: '38' di 129,47
+[08:52:46] tap_text: '209' di 160,233
+[08:52:53] dialog preset: 0 tombol OK
+[08:52:53] tap_text: teks 'OK' TIDAK ditemukan di emu-test/ui-preset-dialog.xml

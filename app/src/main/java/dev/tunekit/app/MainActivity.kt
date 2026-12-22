@@ -15,9 +15,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.tabs.TabLayout
 import rikka.shizuku.Shizuku
-import tunekit_core.Preset
-import tunekit_core.ShellCommand
-import tunekit_core.TunekitCore
+import uniffi.tunekit_core.Preset
+import uniffi.tunekit_core.ShellCommand
+import uniffi.tunekit_core.TunekitCore
 
 class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListener {
 

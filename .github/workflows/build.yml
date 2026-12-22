@@ -31,32 +31,52 @@ jobs:
           targets: aarch64-linux-android,armv7-linux-androideabi
 
       - name: Install cargo-ndk
-        run: cargo install cargo-ndk --locked
+        run: set -o pipefail; cargo install cargo-ndk --locked 2>&1 | tee ndk-install.log
 
       - name: Rust unit tests
-        run: cargo test --workspace
+        run: set -o pipefail; cargo test --workspace 2>&1 | tee test.log
 
       - name: Generate UniFFI Kotlin bindings
         run: |
-          cargo build -p tunekit-core
-          cargo run -p uniffi-bindgen -- generate --library target/debug/libtunekit_core.so --language kotlin --out-dir app/src/main/java
+          set -o pipefail
+          cargo build -p tunekit-core 2>&1 | tee build-core.log
+          cargo run -p uniffi-bindgen -- generate --library target/debug/libtunekit_core.so --language kotlin --out-dir app/src/main/java 2>&1 | tee bindgen.log
 
       - name: Point ANDROID_NDK_HOME
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$(ls "$ANDROID_HOME/ndk" | tail -n 1)" >> "$GITHUB_ENV"
 
       - name: Build .so arm64 + armv7 via cargo-ndk
-        run: cargo ndk -t arm64-v8a -t armeabi-v7a -o app/src/main/jniLibs build --release -p tunekit-core
+        run: set -o pipefail; cargo ndk -t arm64-v8a -t armeabi-v7a -o app/src/main/jniLibs build --release -p tunekit-core 2>&1 | tee ndk-build.log
 
       - name: Build APK
-        run: gradle assembleDebug --no-daemon
+        run: set -o pipefail; gradle assembleDebug --no-daemon 2>&1 | tee gradle.log
+
+      - name: Dump diagnostics on failure
+        if: failure()
+        run: |
+          mkdir -p diag
+          for f in ndk-install.log test.log build-core.log bindgen.log ndk-build.log gradle.log; do
+            if [ -f "$f" ]; then
+              echo "===== $f (tail) =====" >> diag/DIAG.md
+              tail -c 4000 "$f" >> diag/DIAG.md
+              echo "" >> diag/DIAG.md
+            fi
+          done
+          git config user.name "tunekit-ci"
+          git config user.email "tunekit-ci@users.noreply.github.com"
+          git add diag/DIAG.md
+          git commit -m "ci: diagnostic dump (auto)" || exit 0
+          git push
 
       - name: Upload artifact APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: TuneKit-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish GitHub Release
+        if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

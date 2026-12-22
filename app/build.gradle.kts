@@ -19,6 +19,12 @@ android {
         aidl = true
     }
 
+    packaging {
+        resources {
+            pickFirsts += "META-INF/*"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

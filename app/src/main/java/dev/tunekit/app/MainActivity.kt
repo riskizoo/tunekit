@@ -84,16 +84,16 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
         dashboardOut = dash.findViewById(R.id.tv_out_dashboard)
         dash.findViewById<Button>(R.id.btn_refresh).setOnClickListener { refreshDashboard() }
 
-        // Preset
+        // Preset (varian enum UniFFI = SCREAMING_SNAKE_CASE)
         val preset = tabViews[1]
         preset.findViewById<Button>(R.id.btn_preset_battery)
-            .setOnClickListener { runSafe("Preset: Hemat Baterai") { core.buildPreset(Preset.Battery) } }
+            .setOnClickListener { runSafe("Preset: Hemat Baterai") { core.buildPreset(Preset.BATTERY) } }
         preset.findViewById<Button>(R.id.btn_preset_balanced)
-            .setOnClickListener { runSafe("Preset: Seimbang") { core.buildPreset(Preset.Balanced) } }
+            .setOnClickListener { runSafe("Preset: Seimbang") { core.buildPreset(Preset.BALANCED) } }
         preset.findViewById<Button>(R.id.btn_preset_performance)
-            .setOnClickListener { runSafe("Preset: Performa") { core.buildPreset(Preset.Performance) } }
+            .setOnClickListener { runSafe("Preset: Performa") { core.buildPreset(Preset.PERFORMANCE) } }
         preset.findViewById<Button>(R.id.btn_preset_game)
-            .setOnClickListener { runSafe("Preset: Game") { core.buildPreset(Preset.Game) } }
+            .setOnClickListener { runSafe("Preset: Game") { core.buildPreset(Preset.GAME) } }
 
         // RAM
         val ram = tabViews[2]
@@ -166,17 +166,19 @@ class MainActivity : AppCompatActivity(), Shizuku.OnRequestPermissionResultListe
         try {
             val out = ShellRunner.run("dumpsys meminfo")
             val info = core.parseMeminfo(out)
-            val total = info.totalRamKb.toFloat()
+            val totalKb = info.totalRamKb.toLong()
+            val freeKb = info.freeRamKb.toLong()
+            val total = totalKb.toFloat()
             if (total > 0f) {
-                val used = (info.totalRamKb - info.freeRamKb).coerceAtLeast(0).toFloat() / total
+                val used = (totalKb - freeKb).coerceAtLeast(0L).toFloat() / total
                 chart?.addPoint(used)
             }
             dashboardOut?.text =
-                "Total: ${info.totalRamKb / 1024} MB\n" +
-                "Bebas: ${info.freeRamKb / 1024} MB\n" +
-                "Terpakai: ${info.usedRamKb / 1024} MB\n" +
-                "Buffer: ${info.buffersKb / 1024} MB\n" +
-                "Cache: ${info.cachedKb / 1024} MB"
+                "Total: ${totalKb / 1024} MB\n" +
+                "Bebas: ${freeKb / 1024} MB\n" +
+                "Terpakai: ${info.usedRamKb.toLong() / 1024} MB\n" +
+                "Buffer: ${info.buffersKb.toLong() / 1024} MB\n" +
+                "Cache: ${info.cachedKb.toLong() / 1024} MB"
         } catch (e: Exception) {
             dashboardOut?.text = "Gagal: ${e.message}"
         }

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Preset perintah"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Perintah berisiko akan selalu minta konfirmasi dan membawa perintah pemulihan." />
+
+        <Button
+            android:id="@+id/btn_preset_battery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Hemat Baterai" />
+
+        <Button
+            android:id="@+id/btn_preset_balanced"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Seimbang" />
+
+        <Button
+            android:id="@+id/btn_preset_performance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Performa" />
+
+        <Button
+            android:id="@+id/btn_preset_game"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Game" />
+
+    </LinearLayout>
+</ScrollView>

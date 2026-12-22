@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="RAM"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <EditText
+            android:id="@+id/et_pmclear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Nama paket (mis. com.contoh.app)"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/btn_pmclear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="pm clear (HAPUS data app)" />
+
+        <EditText
+            android:id="@+id/et_preload"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Path file untuk preload ke cache"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/btn_preload"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Preload ke page cache" />
+
+        <Button
+            android:id="@+id/btn_zram"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Info ZRAM (read-only)" />
+
+        <TextView
+            android:id="@+id/tv_out_ram"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="monospace"
+            android:text="Belum ada output." />
+
+    </LinearLayout>
+</ScrollView>

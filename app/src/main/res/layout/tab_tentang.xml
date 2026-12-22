@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tentang TuneKit"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="TuneKit v0.1.0 (debug)\n\nApp tuner Android dengan core Rust (UniFFI) dan eksekusi shell lewat Shizuku.\n\n- TANPA izin INTERNET\n- TANPA PacketSDK / sharing bandwidth\n- Semua perintah berisiko wajib konfirmasi + perintah pemulihan\n- Tidak ada perintah yang bisa merusak perangkat (anti-brick)\n\nFitur BELUM diuji di perangkat nyata.\n\nBranding orisinal TuneKit."
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+    </LinearLayout>
+</ScrollView>

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Uji TuneKit di emulator (revisi 6):
-# - install x86_64 native dulu (APK universal), fallback --abi arm64-v8a
-# - Shizuku server via app_process (setsid+nohup agar bertahan), Shizuku app distop sebelum launch TuneKit
+# Uji TuneKit di emulator (revisi 7):
+# - APK universal (x86_64 ada) -> install biasa
+# - Shizuku server via app_process, sesi adb dipertahankan dari sisi runner;
+#   fallback adb root jika shell domain ditolak
 # - grant API_V23, restart TuneKit, Segarkan, preset Seimbang
-# Semua error dicatat di emu-test/notes.txt (tidak ditimpa).
 set +e
 cd "$GITHUB_WORKSPACE" || exit 1
 mkdir -p emu-test
@@ -32,6 +32,8 @@ tap_text() { # $1 file ui dump, $2 potongan teks
   adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 ))
 }
 
+server_alive() { adb shell ps -A 2>/dev/null | grep -qiE 'rikka.shizuku'; }
+
 # 1) Install aplikasi
 adb devices > emu-test/adb-devices.txt 2>&1
 adb shell getprop ro.product.cpu.abilist > emu-test/abilist.txt 2>&1
@@ -55,20 +57,35 @@ adb shell dumpsys package dev.tunekit.app > emu-test/pkg-tunekit.txt 2>&1
   echo "jumlah kemunculan INTERNET di manifest dump: $(grep -c INTERNET emu-test/pkg-tunekit.txt)"
 } > emu-test/pkg-perms.txt
 
-# 3) Shizuku server langsung via app_process (shell user, cara resmi server)
+# 3) Shizuku server via app_process, sesi adb dari sisi runner (cara manual standar)
 adb shell monkey -p moe.shizuku.privileged.api 1 >/dev/null 2>&1
 sleep 8
 adb exec-out screencap -p > emu-test/01-shizuku-app.png
 APK_PATH=$(adb shell pm path moe.shizuku.privileged.api | head -1 | sed 's/package://' | tr -d '\r')
 note "APK Shizuku: $APK_PATH"
+adb shell getenforce > emu-test/getenforce.txt 2>&1
 : > emu-test/shizuku-starter.txt
-adb shell "CLASSPATH=$APK_PATH setsid nohup app_process /system/bin --nice-name=rikka.shizuku rikka.shizuku.server.ShizukuService >/data/local/tmp/shizuku-server.log 2>&1 </dev/null &" >> emu-test/shizuku-starter.txt 2>&1
-for i in $(seq 1 12); do
+
+start_server() {
+  ( adb shell "CLASSPATH=$APK_PATH app_process /system/bin --nice-name=rikka.shizuku rikka.shizuku.server.ShizukuService" >> emu-test/shizuku-starter.txt 2>&1 & )
+}
+
+start_server
+for i in $(seq 1 10); do
   sleep 5
-  if adb shell ps -A 2>/dev/null | grep -qiE 'rikka.shizuku|shizuku_server'; then note "shizuku server JALAN (tahap $i)"; break; fi
+  if server_alive; then note "shizuku server JALAN (tahap $i)"; break; fi
 done
+if ! server_alive; then
+  note "server belum jalan, coba adb root"
+  adb root >> emu-test/shizuku-starter.txt 2>&1
+  sleep 4
+  start_server
+  for i in $(seq 1 8); do
+    sleep 5
+    if server_alive; then note "shizuku server JALAN via root (tahap $i)"; break; fi
+  done
+fi
 adb shell ps -A | grep -iE 'rikka.shizuku|shizuku' > emu-test/shizuku-proc.txt 2>&1
-adb shell cat /data/local/tmp/shizuku-server.log >> emu-test/shizuku-starter.txt 2>&1
 adb shell pm grant dev.tunekit.app moe.shizuku.manager.permission.API_V23 >> emu-test/shizuku-starter.txt 2>&1
 note "pm grant API_V23 selesai"
 
@@ -98,7 +115,7 @@ dump_ui emu-test/ui-launch.xml
 
 # 5) Dashboard: Segarkan -> ShellRunner lewat Shizuku -> output dumpsys meminfo
 tap_text emu-test/ui-launch.xml "Segarkan"
-sleep 6
+sleep 8
 adb exec-out screencap -p > emu-test/03-dashboard-refresh.png
 dump_ui emu-test/ui-dashboard.xml
 focus
@@ -110,7 +127,7 @@ tap_text emu-test/ui-dashboard.xml "Preset" || adb shell input tap 540 110
 sleep 2
 dump_ui emu-test/ui-preset.xml
 tap_text emu-test/ui-preset.xml "Seimbang"
-sleep 4
+sleep 5
 adb exec-out screencap -p > emu-test/04-preset-balanced.png
 dump_ui emu-test/ui-preset-dialog.xml
 grep -o 'text="[^"]\{4,\}"' emu-test/ui-preset-dialog.xml | head -40 > emu-test/preset-dialog.txt
@@ -129,7 +146,7 @@ adb shell dumpsys dropbox --print 2>/dev/null | tail -c 30000 > emu-test/dropbox
 
 # 8) Ringkasan (termasuk notes.txt yang di-append selama uji)
 {
-  echo "# Uji emulator TuneKit (revisi 6)"
+  echo "# Uji emulator TuneKit (revisi 7)"
   echo ""
   echo "## ABI emulator"
   cat emu-test/abilist.txt
@@ -145,6 +162,9 @@ adb shell dumpsys dropbox --print 2>/dev/null | tail -c 30000 > emu-test/dropbox
   echo ""
   echo "## Dropbox (crash entries, tail)"
   tail -60 emu-test/dropbox.txt
+  echo ""
+  echo "## SELinux"
+  cat emu-test/getenforce.txt
   echo ""
   echo "## Shizuku (server + grant + log)"
   tail -40 emu-test/shizuku-starter.txt

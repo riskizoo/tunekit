@@ -54,7 +54,6 @@ fn grab_kb(text: &str, label: &str) -> Option<u64> {
     num.parse::<u64>().ok()
 }
 
-/// Ambil angka kB pertama setelah label, abaikan koma pemisah ribuan.
 fn finalize(
     cmd: String,
     risk: RiskLevel,
@@ -154,6 +153,37 @@ impl TunekitCore {
         )?])
     }
 
+    /// Paket perintah sesuai preset. Semua berisiko-tinggi sudah ditandai Confirm
+    /// dan membawa perintah restore.
+    pub fn build_preset(&self, preset: Preset) -> Result<Vec<ShellCommand>, TunekitError> {
+        let mut v = Vec::new();
+        match preset {
+            Preset::Battery => {
+                v.extend(self.build_thermal_reset()?);
+                v.extend(self.build_low_power(true)?);
+                v.extend(self.build_anim_scale(0.5, 0.5, 0.5)?);
+            }
+            Preset::Balanced => {
+                v.extend(self.build_thermal_reset()?);
+                v.extend(self.build_low_power(false)?);
+                v.extend(self.build_anim_scale(1.0, 1.0, 1.0)?);
+            }
+            Preset::Performance => {
+                v.extend(self.build_thermal_override_off()?);
+                v.extend(self.build_low_power(false)?);
+                v.extend(self.build_anim_scale(1.0, 1.0, 1.0)?);
+                v.extend(self.build_fixed_perf_mode(true)?);
+            }
+            Preset::Game => {
+                v.extend(self.build_thermal_override_off()?);
+                v.extend(self.build_anim_scale(1.0, 1.0, 1.0)?);
+                v.extend(self.build_fixed_perf_mode(true)?);
+                v.extend(self.build_keep_screen_on(true)?);
+            }
+        }
+        Ok(v)
+    }
+
     pub fn build_anim_scale(
         &self,
         window: f32,
@@ -213,7 +243,7 @@ impl TunekitCore {
     }
 
     /// Renice per-app: prioritas di-clamp ke -20..=19. Nilai asli tidak diketahui,
-    /// jadi tidak ada restore otomatis (catatan di UI).
+    /// jadi tidak ada restore otomatis (dicatat di UI).
     pub fn build_renice(&self, pkg: String, priority: i32) -> Result<Vec<ShellCommand>, TunekitError> {
         if !is_safe_value(&pkg) {
             return Err(TunekitError::Invalid {
@@ -289,7 +319,13 @@ impl TunekitCore {
         let used = grab_kb(&text, "Used RAM:").unwrap_or(total.saturating_sub(free));
         let buffers = grab_kb(&text, "Buffers:").unwrap_or(0);
         let cached = grab_kb(&text, "Cached:").unwrap_or(0);
-        Ok(MemInfo { total_ram_kb: total, free_ram_kb: free, used_ram_kb: used, buffers_kb: buffers, cached_kb: cached })
+        Ok(MemInfo {
+            total_ram_kb: total,
+            free_ram_kb: free,
+            used_ram_kb: used,
+            buffers_kb: buffers,
+            cached_kb: cached,
+        })
     }
 
     /// Parser baris mm_stat zram:
